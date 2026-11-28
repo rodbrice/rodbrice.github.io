@@ -97,6 +97,13 @@
   --duration-scene: 7s;
   --duration-tilt: 400ms;
 
+  /* Scrolling the home page: the name gains weight and tightens over the first
+   * screen, and "How I work" stays pinned this long while its steps pass
+   * sideways. */
+  --font-weight-display-scrolled: 900;
+  --tracking-display-scrolled: -0.075em;
+  --scroll-approach: 260svh;
+
   /* A featured card's mini-flow lights one step per stagger, four per cycle. */
   --duration-flow: 4.8s;
   --stagger-flow: 1.2s;

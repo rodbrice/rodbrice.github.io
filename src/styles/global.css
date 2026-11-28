@@ -119,6 +119,17 @@ a {
     }
   }
 
+  /* Where the browser cannot drive animations by scroll, src/scripts/motion.ts
+   * marks the root and sets each [data-scroll] element's progress; its
+   * animation, named by its component, stands paused at that point. */
+  :root[data-scroll-fallback] [data-scroll] {
+    animation-duration: 1s;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-play-state: paused;
+    animation-delay: calc(var(--scroll-progress, 0) * -1s);
+  }
+
   @supports (animation-timeline: view()) {
     [data-reveal] {
       /* Longhands keep the minifier from folding view() into a shorthand
