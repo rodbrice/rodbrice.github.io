@@ -83,6 +83,17 @@ Excel documents. The scene uses generic shapes, never the real screens. A
 2.2.2), a fine pointer tilts the scene by a few degrees, and reduced motion
 leaves it still.
 
+Further down the home page, scrolling drives three things. The name gains
+weight and tightens over the first screen. On a wide screen, "How I work" stays
+pinned while its four steps pass sideways as cards, with a bar showing how far
+along they are; phones keep the plain list. A rail draws itself down the
+experience timeline as the middle of the screen passes, lighting each entry's
+dot. CSS scroll-driven animations do all of it where the browser has them;
+elsewhere `src/scripts/motion.ts` reads each element's range from its
+`data-scroll` attribute and sets its progress, and the stylesheet holds its
+animation paused at that point. Reduced motion keeps everything still, the
+steps listed and the rail drawn.
+
 The field operations case study pins its field-to-office flow while the page
 scrolls (`FlowDiagram.astro`): the step list stays the figure's content, and
 beside it a CSS 3D scene of the same five steps lights each one in turn while a
