@@ -7,6 +7,11 @@ contribution: "J’ai conçu et développé la saisie sur tablette hors ligne, l
 status: clientValidation
 order: 1
 featured: true
+flow:
+  - "Tablette · hors ligne"
+  - "Synchronisation"
+  - "Contrôle au bureau"
+  - "PDF · Excel"
 stack: [ASP.NET Core, PostgreSQL, React, TypeScript, Docker]
 confidential: true
 ---

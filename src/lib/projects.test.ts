@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  describeFlow,
   parseProjectId,
   primaryAction,
   projectPath,
@@ -84,6 +85,7 @@ describe("projectsFor", () => {
     ["visibility", { confidential: true }],
     ["kind of private work", { clientWork: false }],
     ["source", { source: "https://github.com/rodbrice/other" }],
+    ["number of flow steps", { flow: ["Draft", "Paid"] }],
   ])("fails when translations disagree on the %s", (_, change) => {
     const entries = translations("rot-and-resolve").map((entry) =>
       entry.id === "pt/rot-and-resolve"
@@ -92,6 +94,32 @@ describe("projectsFor", () => {
     );
     expect(() => projectsFor(entries, "en")).toThrow(
       '"pt/rot-and-resolve" differs from "en/rot-and-resolve"',
+    );
+  });
+
+  it("accepts flows worded differently with the same number of steps", () => {
+    const entries = translations("invoices", {
+      featured: true,
+      flow: ["Draft", "Issued", "Paid"],
+    }).map((entry) =>
+      entry.id === "fr/invoices"
+        ? {
+            ...entry,
+            data: { ...entry.data, flow: ["Brouillon", "Émise", "Payée"] },
+          }
+        : entry,
+    );
+    expect(projectsFor(entries, "fr")[0]?.data.flow).toEqual([
+      "Brouillon",
+      "Émise",
+      "Payée",
+    ]);
+  });
+
+  it("fails when a featured project has no flow", () => {
+    const entries = translations("plain", { featured: true });
+    expect(() => projectsFor(entries, "pt")).toThrow(
+      '"pt/plain" is featured but has no flow',
     );
   });
 
@@ -199,5 +227,25 @@ describe("projectVisibility", () => {
     [{ confidential: false, clientWork: false }, undefined],
   ] as const)("names who can see the code of %o", (data, expected) => {
     expect(projectVisibility(data)).toBe(expected);
+  });
+});
+
+describe("describeFlow", () => {
+  it("names the flow, then each step in order", () => {
+    expect(
+      describeFlow(["Draft", "Issued", "Paid"], {
+        label: "Flow:",
+        then: "then",
+      }),
+    ).toBe("Flow: Draft, then Issued, then Paid.");
+  });
+
+  it("reads two steps as one sentence", () => {
+    expect(
+      describeFlow(["Relevé de compteur", "Charge mensuelle"], {
+        label: "Flux\u00a0:",
+        then: "puis",
+      }),
+    ).toBe("Flux\u00a0: Relevé de compteur, puis Charge mensuelle.");
   });
 });

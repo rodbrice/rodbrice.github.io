@@ -7,6 +7,11 @@ contribution: "J’ai fixé le périmètre, pris les décisions de conception et
 status: firstRelease
 order: 2
 featured: true
+flow:
+  - "Brouillon"
+  - "Émise"
+  - "Payée"
+  - "PDF A4 + QR-facture"
 stack: [C#, .NET, ASP.NET Core, PostgreSQL, React, Docker]
 source: https://github.com/rodbrice/facture-qr
 ---

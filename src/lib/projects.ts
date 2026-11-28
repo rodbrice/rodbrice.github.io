@@ -28,6 +28,8 @@ export interface ProjectFacts {
   confidential: boolean;
   clientWork: boolean;
   source?: string | undefined;
+  /** A featured app's steps; translations word them differently but agree on their number. */
+  flow?: readonly string[] | undefined;
 }
 
 /**
@@ -104,6 +106,18 @@ export function titleTransitionName(slug: string): string {
 }
 
 /**
+ * The words a screen reader hears for a card's mini-flow, which is one image:
+ * "Flow: Draft, then Issued, then Paid." in each language's words. The label
+ * carries its own colon, since French spaces it.
+ */
+export function describeFlow(
+  steps: readonly string[],
+  words: { label: string; then: string },
+): string {
+  return `${words.label} ${steps.join(`, ${words.then} `)}.`;
+}
+
+/**
  * Splits projects already in display order into the featured ones and the
  * others, each keeping that order.
  */
@@ -136,8 +150,9 @@ export function parseProjectId(id: string): { locale: Locale; slug: string } {
 /**
  * The projects of one locale, in display order. Throws when a project is
  * missing in another language, its translations disagree on a shared fact
- * (order, stack, case study, featured, status, visibility or source), or it offers no
- * card action, so a translation gap fails the build instead of shipping.
+ * (order, stack, case study, featured, status, visibility, source or number of
+ * flow steps), it offers no card action, or it is featured without a flow, so
+ * a translation gap fails the build instead of shipping.
  */
 export function projectsFor<Entry extends ProjectEntry>(
   entries: readonly Entry[],
@@ -167,6 +182,9 @@ export function projectsFor<Entry extends ProjectEntry>(
         );
       }
     }
+    if (entry.data.featured && entry.data.flow === undefined) {
+      problems.push(`"${entry.id}" is featured but has no flow`);
+    }
     try {
       primaryAction(entry.data);
     } catch (error) {
@@ -192,6 +210,7 @@ function sameFacts(a: ProjectFacts, b: ProjectFacts): boolean {
     a.confidential === b.confidential &&
     a.clientWork === b.clientWork &&
     a.source === b.source &&
+    a.flow?.length === b.flow?.length &&
     a.stack.join("\n") === b.stack.join("\n")
   );
 }

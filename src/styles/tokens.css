@@ -96,6 +96,10 @@
   --stagger-name: 45ms;
   --duration-scene: 7s;
   --duration-tilt: 400ms;
+
+  /* A featured card's mini-flow lights one step per stagger, four per cycle. */
+  --duration-flow: 4.8s;
+  --stagger-flow: 1.2s;
 }
 
 :root[data-theme="light"] {

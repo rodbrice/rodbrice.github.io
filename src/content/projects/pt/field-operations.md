@@ -7,6 +7,11 @@ contribution: "Projetei e desenvolvi o fluxo offline no tablet, o backend e a ap
 status: clientValidation
 order: 1
 featured: true
+flow:
+  - "Tablet · offline"
+  - "Sincronização"
+  - "Revisão no escritório"
+  - "PDF · Excel"
 stack: [ASP.NET Core, PostgreSQL, React, TypeScript, Docker]
 confidential: true
 ---

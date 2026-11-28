@@ -7,6 +7,11 @@ contribution: "I chose the scope, defined the rules and checked each milestone a
 status: earlyDevelopment
 order: 4
 featured: true
+flow:
+  - "terraform show -json"
+  - "Rules R1–R5"
+  - "Report"
+  - "Exit status"
 stack: [Python, Terraform, pytest]
 source: https://github.com/rodbrice/plan-review
 ---

@@ -35,6 +35,11 @@ const projects = defineCollection({
       clientWork: z.boolean().default(true),
       /** Shown under "Featured work" on the home page; the rest go under "Other engineering projects". */
       featured: z.boolean().default(false),
+      /**
+       * A featured app's flow, two to four steps in words its case already
+       * publishes, shown as the card's animated mini-flow.
+       */
+      flow: z.array(z.string().min(1)).min(2).max(4).optional(),
       /** Whether the project has its own case study page, or only a card. */
       caseStudy: z.boolean().default(true),
       /** Approved screenshots, shown on the case study page. */

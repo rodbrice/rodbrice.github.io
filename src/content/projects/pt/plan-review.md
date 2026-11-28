@@ -7,6 +7,11 @@ contribution: "Escolhi o escopo, defini as regras e conferi cada marco com saíd
 status: earlyDevelopment
 order: 4
 featured: true
+flow:
+  - "terraform show -json"
+  - "Regras R1–R5"
+  - "Relatório"
+  - "Código de saída"
 stack: [Python, Terraform, pytest]
 source: https://github.com/rodbrice/plan-review
 ---

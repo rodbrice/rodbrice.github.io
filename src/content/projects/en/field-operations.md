@@ -7,6 +7,11 @@ contribution: "I designed and built the offline-capable tablet workflow, the bac
 status: clientValidation
 order: 1
 featured: true
+flow:
+  - "Tablet · offline"
+  - "Sync"
+  - "Office review"
+  - "PDF · Excel"
 stack: [ASP.NET Core, PostgreSQL, React, TypeScript, Docker]
 confidential: true
 ---

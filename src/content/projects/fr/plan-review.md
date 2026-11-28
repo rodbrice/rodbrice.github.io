@@ -7,6 +7,11 @@ contribution: "J’ai choisi le périmètre, défini les règles et vérifié ch
 status: earlyDevelopment
 order: 4
 featured: true
+flow:
+  - "terraform show -json"
+  - "Règles R1–R5"
+  - "Rapport"
+  - "Code de sortie"
 stack: [Python, Terraform, pytest]
 source: https://github.com/rodbrice/plan-review
 ---
