@@ -19,11 +19,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:post-load": "playwright test --config playwright.post-load.config.ts",
     "check:images": "node scripts/check-image-metadata.ts",
     "check:html": "html-validate \"dist/**/*.html\"",
     "check:links": "linkinator dist",
     "check:lighthouse": "lhci autorun",
-    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm check:images && pnpm build && pnpm check:html && pnpm check:links && pnpm test:e2e && pnpm check:lighthouse"
+    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm check:images && pnpm build && pnpm check:html && pnpm check:links && pnpm test:e2e && pnpm test:post-load && pnpm check:lighthouse"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.5",
