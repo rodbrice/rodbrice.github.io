@@ -32,6 +32,7 @@ The dev server runs at <http://localhost:4321>.
 | `pnpm format:check`     | Check formatting without writing                         |
 | `pnpm test`             | Run unit tests with Vitest                               |
 | `pnpm test:e2e`         | Run browser tests and axe accessibility checks on `dist` |
+| `pnpm test:post-load`   | Measure what each page costs after it loads (see below)  |
 | `pnpm check:images`     | Fail if a committed image still carries EXIF/XMP data    |
 | `pnpm check:html`       | Validate the built HTML                                  |
 | `pnpm check:links`      | Check internal links in the built site                   |
@@ -42,8 +43,14 @@ Browser tests need Chromium once: `pnpm exec playwright install chromium`.
 Lighthouse uses the Chrome it finds on the system; set `CHROME_PATH` to point it
 at another build.
 
-The Lighthouse budget in `lighthouserc.json` checks the median of three runs
-for each of these six URLs:
+CI also scans the full git history for secrets with
+[gitleaks](https://github.com/gitleaks/gitleaks). Images must be committed
+without metadata; `exiftool -all= <file>` strips it.
+
+## Performance budget
+
+`pnpm verify`, and so every CI run, holds the built site to two budgets, both
+measured on the same six URLs:
 
 - `/`
 - `/pt/`
@@ -52,14 +59,28 @@ for each of these six URLs:
 - `/pt/projects/field-operations/`
 - `/fr/projects/property-management/`
 
-It requires performance and best practices ≥ 0.95, accessibility and SEO = 1,
-largest contentful paint (LCP) ≤ 1500 ms, cumulative layout shift (CLS) ≤ 0.05,
-script transfer size ≤ 20 KB (20,480 bytes), and total blocking time (TBT)
-≤ 150 ms.
+The Lighthouse budget in `lighthouserc.json` checks how each page loads, as the
+median of three runs. It requires performance and best practices ≥ 0.95,
+accessibility and SEO = 1, largest contentful paint (LCP) ≤ 1500 ms, cumulative
+layout shift (CLS) ≤ 0.05, script transfer size ≤ 20 KB (20,480 bytes), and
+total blocking time (TBT) ≤ 150 ms.
 
-CI also scans the full git history for secrets with
-[gitleaks](https://github.com/gitleaks/gitleaks). Images must be committed
-without metadata; `exiftool -all= <file>` strips it.
+Lighthouse counts blocking time only until the page becomes interactive, while
+its animations keep running. The post-load test (`tests/post-load/`) covers that part: it
+serves `dist/` with gzip (`scripts/serve-dist.ts`), opens each page on an
+emulated phone whose CPU is four times slower, waits 8 s after the `load`
+event, and records every long task with the Long Tasks API. It runs each page
+three times and holds the median of each number to these limits
+(`scripts/post-load-budget.ts`):
+
+- script transferred ≤ 30 KB (30,720 bytes): the transfer size of each script
+  file plus the gzipped size of the inline scripts;
+- blocking after `load` ≤ 300 ms: the sum of (task − 50 ms) over the tasks that
+  start after `load`;
+- no task longer than 250 ms, from navigation to the end of the 8 s.
+
+It needs no GPU, so it gives the same answer in CI. When a page goes over, the
+test names the number and prints all three runs.
 
 ## Design
 
@@ -175,6 +196,7 @@ src/pages/       One file per route
 src/scripts/     Client-side logic, with unit tests
 src/styles/      Design tokens, reset and global styles
 tests/e2e/       Playwright browser and accessibility tests
+tests/post-load/ Playwright post-load performance test
 ```
 
 ## License

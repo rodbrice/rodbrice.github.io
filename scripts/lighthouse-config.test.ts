@@ -37,9 +37,7 @@ describe("Lighthouse performance gate", () => {
       new URL("../README.md", import.meta.url),
       "utf8",
     );
-    const budget = readme
-      .split("The Lighthouse budget")[1]
-      ?.split("CI also")[0];
+    const budget = readme.split("## Performance budget")[1]?.split("\n## ")[0];
     expect(budget?.match(/^- `([^`]+)`$/gm)).toEqual(
       urls.map((url) => `- \`${url}\``),
     );
