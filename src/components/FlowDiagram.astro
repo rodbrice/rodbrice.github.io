@@ -8,81 +8,168 @@ interface Props {
   label: string;
 }
 
+/*
+ * The field-to-office flow of the field operations case: the step list is the
+ * figure's content, and beside it a small CSS 3D scene, hidden from assistive
+ * technology, shows the same five steps with generic shapes, never a real
+ * screen. Where the browser drives animations by scrolling, the figure stays
+ * pinned while a report moves from station to station; elsewhere, and with
+ * reduced motion, the whole flow is drawn at once and stays still.
+ */
 const { locale, label } = Astro.props;
 const f = flowLabels[locale];
 /** The first two steps happen in the field, the others in the office. */
 const FIELD_STEPS = 2;
 ---
 
-<ol class="flow" aria-label={label}>
-  {f.steps.map(({ title, detail }, index) => (
-    <li class:list={["step", { office: index >= FIELD_STEPS }]}>
-      <span class="place">{index < FIELD_STEPS ? f.field : f.office}</span>
-      <strong>{title}</strong>
-      <span class="detail">{detail}</span>
-    </li>
-  ))}
-  <li class="step office outputs">
-    <span class="place">{f.office}</span>
-    <strong>{f.outputs}</strong>
-    <ul class="formats">
-      {f.formats.map((format) => (
-        <li>{format}</li>
+<div class="field-flow" data-reveal>
+  <figure id="diagram">
+    <ol class="steps" aria-label={label}>
+      {f.steps.map(({ title, detail }, index) => (
+        <li class="step">
+          <span class="place">{index < FIELD_STEPS ? f.field : f.office}</span>
+          <strong>{title}</strong>
+          <span class="detail">{detail}</span>
+        </li>
       ))}
-    </ul>
-  </li>
-</ol>
+      <li class="step">
+        <span class="place">{f.office}</span>
+        <strong>{f.outputs}</strong>
+        <ul class="formats">
+          {f.formats.map((format) => (
+            <li>{format}</li>
+          ))}
+        </ul>
+      </li>
+    </ol>
+
+    <div class="scene" aria-hidden="true">
+      <div class="floor">
+        <span class="zone field">
+          <span class="zone-label">{f.field}</span>
+        </span>
+        <span class="zone office">
+          <span class="zone-label">{f.office}</span>
+        </span>
+        <i class="route"></i>
+        <i class="route"></i>
+        <i class="route"></i>
+        <i class="route"></i>
+        <div class="station">
+          <span class="pad"></span>
+          <div class="lift">
+            <div class="tablet">
+              <div class="screen">
+                <i></i>
+                <i></i>
+                <i></i>
+                <i class="signature"></i>
+              </div>
+            </div>
+          </div>
+          <span class="badge">1</span>
+        </div>
+        <div class="station">
+          <span class="pad"></span>
+          <div class="lift">
+            <div class="server">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+          <span class="badge">2</span>
+        </div>
+        <div class="station">
+          <span class="pad"></span>
+          <div class="lift">
+            <div class="window">
+              <b></b>
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+          <span class="badge">3</span>
+        </div>
+        <div class="station">
+          <span class="pad"></span>
+          <div class="lift">
+            <div class="check">
+              <i></i>
+            </div>
+          </div>
+          <span class="badge">4</span>
+        </div>
+        <div class="station">
+          <span class="pad"></span>
+          <div class="lift">
+            <div class="documents">
+              <span class="sheet">PDF</span>
+              <span class="sheet">XLS</span>
+              <span class="sheet blocks">
+                <i></i>
+                <i></i>
+                <i></i>
+              </span>
+            </div>
+          </div>
+          <span class="badge">5</span>
+        </div>
+        <div class="carrier">
+          <div class="report">
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figcaption>
+      <slot />
+    </figcaption>
+  </figure>
+</div>
 
 <style>
-  .flow {
-    --arrow: var(--space-6);
+  /* ---------- the figure, drawn at once ---------- */
 
+  figure {
     display: grid;
-    gap: var(--arrow);
+    gap: var(--space-4) var(--space-8);
+    align-items: center;
+    min-inline-size: 0;
+
+    @media (width >= 48rem) {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+  }
+
+  figcaption {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+
+    @media (width >= 48rem) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
-
-    @media (width >= 48rem) {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-    }
   }
 
   .step {
-    position: relative;
     display: grid;
-    align-content: start;
     gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-text-muted);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    padding: var(--space-2) var(--space-4);
+    border-inline-start: 2px solid var(--color-accent);
     counter-increment: step;
-
-    &.office {
-      border-color: var(--color-accent);
-      background: var(--color-accent-soft);
-    }
-
-    /* A drawn arrow to the next step: down when stacked, right in a row. */
-    &:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      inset-block-start: calc(100% + var(--arrow) / 2 - 0.3rem);
-      inset-inline-start: calc(50% - 0.3rem);
-      inline-size: 0.6rem;
-      block-size: 0.6rem;
-      border-block-end: 1.5px solid var(--color-accent);
-      border-inline-end: 1.5px solid var(--color-accent);
-      rotate: 45deg;
-
-      @media (width >= 48rem) {
-        inset-block-start: calc(50% - 0.3rem);
-        inset-inline-start: calc(100% + var(--arrow) / 2 - 0.45rem);
-        rotate: -45deg;
-      }
-    }
   }
 
   .place {
@@ -107,11 +194,656 @@ const FIELD_STEPS = 2;
   }
 
   .formats {
-    display: grid;
-    gap: var(--space-1);
+    display: flex;
+    flex-wrap: wrap;
     margin: 0;
     padding: 0;
     list-style: none;
     font-family: var(--font-technical);
+
+    & > li:not(:last-child)::after {
+      content: " · ";
+      white-space: pre;
+    }
+  }
+
+  /* ---------- the scene ---------- */
+
+  .scene {
+    display: grid;
+    place-items: center;
+    container-type: inline-size;
+    overflow: clip;
+    perspective: 1500px;
+
+    @media (width < 48rem) {
+      order: -1;
+    }
+  }
+
+  /* The ground, seen from above. */
+  .floor {
+    position: relative;
+    inline-size: min(68cqi, 24rem);
+    aspect-ratio: 1;
+    /* The turned floor is shorter than its square box. */
+    margin-block: -4cqi 0;
+    border: 1px solid var(--color-border);
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 19px,
+        var(--color-grid) 19px 20px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 19px,
+        var(--color-grid) 19px 20px
+      ),
+      var(--color-surface);
+    transform: rotateX(56deg) rotateZ(-38deg);
+    transform-style: preserve-3d;
+  }
+
+  .zone {
+    position: absolute;
+    border: 1px dashed var(--color-text-muted);
+    border-radius: var(--radius-sm);
+
+    &.field {
+      inset: 3% 55% 38% 3%;
+    }
+
+    &.office {
+      inset: 40% 3% 3% 47%;
+    }
+  }
+
+  /* Along the zone's far edge, where no station stands. */
+  .zone-label {
+    position: absolute;
+    inset-block-start: 0.2rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: var(--text-scene);
+    white-space: nowrap;
+
+    .field > & {
+      inset-inline-start: 0.35rem;
+    }
+
+    .office > & {
+      inset-inline-end: 0.35rem;
+    }
+  }
+
+  /* The stations' centres on the floor, in percent of its side, in step
+   * order: (14, 24), (32, 46), (58, 56), (70, 76) and (86, 88). The floor is turned so that
+   * they read from left to right. Each route starts at one centre and
+   * reaches the next. */
+  .route {
+    position: absolute;
+    border-block-start: 2px dashed var(--color-accent);
+    transform-origin: 0 0;
+
+    &:nth-of-type(1) {
+      inset-block-start: 24%;
+      inset-inline-start: 14%;
+      inline-size: 28.43%;
+      rotate: 50.71deg;
+    }
+
+    &:nth-of-type(2) {
+      inset-block-start: 46%;
+      inset-inline-start: 32%;
+      inline-size: 27.86%;
+      rotate: 21.04deg;
+    }
+
+    &:nth-of-type(3) {
+      inset-block-start: 56%;
+      inset-inline-start: 58%;
+      inline-size: 23.32%;
+      rotate: 59.04deg;
+    }
+
+    &:nth-of-type(4) {
+      inset-block-start: 76%;
+      inset-inline-start: 70%;
+      inline-size: 20%;
+      rotate: 36.87deg;
+    }
+  }
+
+  /* A station: a pad on the floor, its object above it, and its step number
+   * turned back towards the viewer. */
+  .station {
+    position: absolute;
+    inline-size: 19%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    transform-style: preserve-3d;
+
+    &:nth-of-type(1) {
+      --step: 0;
+
+      inset-block-start: 24%;
+      inset-inline-start: 14%;
+    }
+
+    &:nth-of-type(2) {
+      --step: 1;
+
+      inset-block-start: 46%;
+      inset-inline-start: 32%;
+    }
+
+    &:nth-of-type(3) {
+      --step: 2;
+
+      inset-block-start: 56%;
+      inset-inline-start: 58%;
+    }
+
+    &:nth-of-type(4) {
+      --step: 3;
+
+      inset-block-start: 76%;
+      inset-inline-start: 70%;
+    }
+
+    &:nth-of-type(5) {
+      --step: 4;
+
+      inset-block-start: 88%;
+      inset-inline-start: 86%;
+    }
+  }
+
+  .pad {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-soft);
+  }
+
+  .lift {
+    position: absolute;
+    inset: 12%;
+    transform-style: preserve-3d;
+  }
+
+  /* At the pad's front corner, the one nearest the viewer. */
+  .badge {
+    position: absolute;
+    inset-block-start: 88%;
+    inset-inline-start: -14%;
+    display: grid;
+    place-items: center;
+    inline-size: 1.15rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-full);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+    font-family: var(--font-technical);
+    font-size: var(--text-scene-label);
+    font-weight: var(--font-weight-medium);
+    transform: translateZ(0.1rem) rotateZ(38deg) rotateX(-56deg);
+    transform-origin: 0 100%;
+  }
+
+  .tablet {
+    position: absolute;
+    inset: 4% -10%;
+    padding: 9%;
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    box-shadow: 0.2rem 0.2rem 0 var(--color-shadow);
+    transform: translateZ(0.3rem);
+  }
+
+  .screen {
+    display: grid;
+    align-content: start;
+    gap: 12%;
+    block-size: 100%;
+    padding: 9%;
+    border-radius: 2px;
+    background: var(--color-surface);
+
+    & i {
+      display: block;
+      block-size: 0.18rem;
+      border-radius: 1px;
+      background: var(--color-border);
+    }
+
+    & i:nth-child(2) {
+      inline-size: 70%;
+    }
+
+    & i:nth-child(3) {
+      background: var(--color-accent-soft);
+    }
+
+    & .signature {
+      block-size: 0.4rem;
+      inline-size: 55%;
+      border-block-end: 1.5px solid var(--color-accent);
+      border-radius: 0 0 60% 40%;
+      background: none;
+    }
+  }
+
+  /* Three stacked layers: the API, then the database on top. */
+  .server {
+    position: absolute;
+    inset: 8%;
+    transform-style: preserve-3d;
+
+    & i {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--color-text);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+    }
+
+    & i:nth-child(1) {
+      transform: translateZ(0.35rem);
+    }
+
+    & i:nth-child(2) {
+      transform: translateZ(0.95rem);
+    }
+
+    & i:nth-child(3) {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+      transform: translateZ(1.55rem);
+    }
+  }
+
+  /* Standing panels: the review queue's window and the validation mark. */
+  .window,
+  .check {
+    position: absolute;
+    inset-inline: -14%;
+    inset-block-end: 40%;
+    aspect-ratio: 1.35;
+    border: 1.5px solid var(--color-text);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: 0 0.25rem 0 var(--color-shadow);
+    transform: rotateX(-90deg);
+    transform-origin: 50% 100%;
+  }
+
+  .window {
+    display: grid;
+    align-content: start;
+    gap: 9%;
+    padding: 8%;
+
+    & b {
+      inline-size: 45%;
+      block-size: 0.22rem;
+      border-radius: 1px;
+      background: var(--color-text);
+    }
+
+    & i {
+      display: block;
+      block-size: 0.2rem;
+      border-radius: 1px;
+      background: var(--color-border);
+    }
+
+    & i:nth-of-type(1) {
+      outline: 1px solid var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+  }
+
+  .check {
+    inset-inline: 4%;
+    aspect-ratio: 1;
+    border-color: var(--color-accent);
+    border-radius: var(--radius-full);
+
+    & i {
+      position: absolute;
+      inset-block-start: 22%;
+      inset-inline-start: 36%;
+      inline-size: 26%;
+      block-size: 44%;
+      border-block-end: 2px solid var(--color-accent);
+      border-inline-end: 2px solid var(--color-accent);
+      rotate: 45deg;
+    }
+  }
+
+  .documents {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .sheet {
+    position: absolute;
+    inset-block-end: 50%;
+    display: grid;
+    place-items: end start;
+    inline-size: 58%;
+    aspect-ratio: 0.72;
+    padding: 0.15rem 0.2rem;
+    border: 1.5px solid var(--color-text);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-technical);
+    font-size: var(--text-scene);
+    font-weight: var(--font-weight-medium);
+    transform-origin: 50% 100%;
+
+    &:nth-child(1) {
+      inset-inline-start: -18%;
+      background: linear-gradient(
+        135deg,
+        var(--color-accent-soft) 0 22%,
+        var(--color-surface) 22%
+      );
+      transform: rotateX(-90deg) translateZ(0.5rem);
+    }
+
+    &:nth-child(2) {
+      inset-inline-start: 24%;
+      transform: rotateX(-90deg);
+    }
+
+    /* Ready-to-import blocks: three rows, no words. */
+    &.blocks {
+      inset-inline-start: 66%;
+      align-content: center;
+      gap: 12%;
+      place-items: stretch;
+      padding: 0.25rem;
+      transform: rotateX(-90deg) translateZ(-0.5rem);
+
+      & i {
+        display: block;
+        block-size: 0.22rem;
+        background: var(--color-accent);
+      }
+    }
+  }
+
+  /* The report rides on a layer the size of the floor, so the move is a
+   * translate (composited) rather than a change of position. */
+  .carrier {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .report {
+    position: absolute;
+    inset-block-start: 24%;
+    inset-inline-start: 14%;
+    display: none;
+    align-content: center;
+    gap: 12%;
+    inline-size: 7%;
+    aspect-ratio: 0.72;
+    padding: 1%;
+    border: 1px solid var(--color-text);
+    background: var(--color-surface);
+    transform: translateZ(2.4rem);
+    translate: -50% -50%;
+
+    & i {
+      display: block;
+      block-size: 1.5px;
+      background: var(--color-text-muted);
+    }
+  }
+
+  /* ---------- pinned and driven by scrolling ----------
+   * Only where the browser drives animations by scroll, motion is welcome and
+   * the screen is tall enough for the whole figure to stay in view. Each step
+   * lights up over its fifth of the scroll and stays lit; the report travels
+   * from the tablet to the documents. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      @media (width >= 48rem) and (height >= 36rem), (height >= 42rem) {
+        .field-flow {
+          block-size: 320svh;
+          view-timeline-name: --field-flow;
+          view-timeline-axis: block;
+        }
+
+        figure {
+          position: sticky;
+          inset-block-start: 0;
+          align-content: center;
+          min-block-size: 100svh;
+          padding-block: var(--space-6);
+
+          /* A phone keeps the scene and all five steps in view at once. */
+          @media (width < 48rem) {
+            gap: var(--space-3);
+            padding-block: var(--space-4);
+          }
+        }
+
+        @media (width < 48rem) {
+          .floor {
+            inline-size: min(58cqi, 24rem);
+          }
+
+          .step {
+            gap: 0;
+            padding-block: var(--space-1);
+          }
+
+          .detail,
+          .formats {
+            font-size: var(--text-xs);
+          }
+        }
+
+        .step,
+        .pad,
+        .badge,
+        .lift,
+        .carrier,
+        .report,
+        .sheet {
+          animation-timing-function: linear;
+          animation-fill-mode: both;
+          animation-timeline: --field-flow;
+        }
+
+        /* A step's fifth of the scroll; the scroll before and after the
+         * pinned figure (cover) is left out, so every step gets its turn. */
+        .step,
+        .pad,
+        .badge,
+        .lift {
+          animation-range-start: contain calc(var(--step) * 20%);
+          animation-range-end: contain calc(var(--step) * 20% + 20%);
+        }
+
+        .step {
+          animation-name: step-lit;
+
+          &:nth-child(1) {
+            --step: 0;
+          }
+
+          &:nth-child(2) {
+            --step: 1;
+          }
+
+          &:nth-child(3) {
+            --step: 2;
+          }
+
+          &:nth-child(4) {
+            --step: 3;
+          }
+
+          &:nth-child(5) {
+            --step: 4;
+          }
+        }
+
+        .pad {
+          animation-name: station-lit;
+        }
+
+        .badge {
+          animation-name: badge-lit;
+        }
+
+        .lift {
+          animation-name: station-lift;
+        }
+
+        .carrier,
+        .report,
+        .sheet {
+          animation-range-start: contain 0%;
+          animation-range-end: contain 100%;
+        }
+
+        .carrier {
+          animation-name: carry;
+        }
+
+        .report {
+          display: grid;
+          animation-name: deliver;
+        }
+
+        .sheet {
+          animation-name: print;
+        }
+      }
+    }
+  }
+
+  @keyframes step-lit {
+    0% {
+      border-color: var(--color-border);
+      translate: 0 0;
+    }
+
+    25%,
+    75% {
+      border-color: var(--color-accent);
+      translate: var(--space-2) 0;
+    }
+
+    100% {
+      border-color: var(--color-accent);
+      translate: 0 0;
+    }
+  }
+
+  @keyframes station-lit {
+    0% {
+      border-color: var(--color-border);
+      background-color: transparent;
+    }
+
+    25%,
+    100% {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-soft);
+    }
+  }
+
+  /* A number stays on an opaque disc, lit or not. */
+  @keyframes badge-lit {
+    0% {
+      border-color: var(--color-border);
+      background-color: var(--color-bg);
+    }
+
+    25%,
+    100% {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-soft);
+    }
+  }
+
+  @keyframes station-lift {
+    0%,
+    100% {
+      transform: translateZ(0);
+    }
+
+    25%,
+    75% {
+      transform: translateZ(0.8rem);
+    }
+  }
+
+  /* From station to station, in percent of the floor (see STATIONS); the
+   * moves cross the boundaries between the steps' fifths. */
+  @keyframes carry {
+    0%,
+    14% {
+      translate: 0 0;
+    }
+
+    26%,
+    34% {
+      translate: 18% 22%;
+    }
+
+    46%,
+    54% {
+      translate: 44% 32%;
+    }
+
+    66%,
+    74% {
+      translate: 56% 52%;
+    }
+
+    86%,
+    100% {
+      translate: 72% 64%;
+    }
+  }
+
+  @keyframes deliver {
+    0%,
+    86% {
+      opacity: 1;
+    }
+
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* The documents come out once the report reaches them. */
+  @keyframes print {
+    0%,
+    84% {
+      opacity: 0;
+      translate: 0 0.4rem;
+    }
+
+    94%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 </style>
