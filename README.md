@@ -75,6 +75,14 @@ the title that both pages show. Browsers without cross-document view
 transitions, such as Firefox, navigate normally, and reduced motion turns the
 transitions off.
 
+The home page opens with the name, its letters settling one after the other,
+and a small CSS 3D scene of the field operations app (`AppFlowScene.astro`): a
+report travels from the tablet through sync and the office review to PDF and
+Excel documents. The scene uses generic shapes, never the real screens. A
+"Pause animation" button stops every looping animation on the page (WCAG
+2.2.2), a fine pointer tilts the scene by a few degrees, and reduced motion
+leaves it still.
+
 The accent colour is a single hue, currently blue (`255`). To change it, edit
 `--accent-hue` in `src/styles/tokens.css` (for example `65` amber or `185`
 teal); the lightness of each theme is fixed so text contrast stays within

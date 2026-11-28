@@ -13,6 +13,16 @@ const en = {
   "home.role": "Full Stack Developer | C#/.NET · React · TypeScript",
   "home.lead":
     "I build practical software around real workflows, from understanding user needs to full-stack implementation, automated testing and client validation.",
+  "home.pitch":
+    "I build business web apps: offline tablet workflows, APIs and PostgreSQL data, and the PDF and Excel documents that come out of them.",
+  "scene.title": "Field operations app",
+  "scene.caption":
+    "A report captured offline on a tablet syncs to the API, waits in the office review queue, is validated, and becomes PDF and Excel documents. Generic shapes, not the real screens.",
+  "scene.tablet": "Tablet · offline",
+  "scene.sync": "Sync",
+  "scene.review": "Office review",
+  "scene.validation": "validation",
+  "scene.pause": "Pause animation",
   "home.linkedinLink": "LinkedIn profile",
   "home.githubLink": "Code on GitHub",
   "home.projectsLink": "View projects",
@@ -104,6 +114,16 @@ const pt: Dictionary = {
   "home.role": "Desenvolvedor full stack | C#/.NET · React · TypeScript",
   "home.lead":
     "Desenvolvo software para fluxos de trabalho reais: entendo as necessidades, implemento a solução full stack, testo e valido com quem a usa.",
+  "home.pitch":
+    "Desenvolvo aplicações web de negócio: fluxos offline no tablet, APIs e dados em PostgreSQL, e os documentos PDF e Excel que saem deles.",
+  "scene.title": "Aplicação de operações em campo",
+  "scene.caption":
+    "Um relatório registrado offline no tablet é sincronizado com a API, aguarda na fila de revisão do escritório, é validado e vira documentos PDF e Excel. Formas genéricas, não as telas reais.",
+  "scene.tablet": "Tablet · offline",
+  "scene.sync": "Sincronização",
+  "scene.review": "Revisão no escritório",
+  "scene.validation": "validação",
+  "scene.pause": "Pausar animação",
   "home.linkedinLink": "Perfil no LinkedIn",
   "home.githubLink": "Código no GitHub",
   "home.projectsLink": "Ver projetos",
@@ -191,6 +211,16 @@ const fr: Dictionary = {
   "home.role": "Développeur full stack | C#/.NET · React · TypeScript",
   "home.lead":
     "Je construis des logiciels adaptés à des processus de travail réels\u00a0: comprendre les besoins, concevoir et développer la solution, la tester, puis la valider avec les utilisateurs.",
+  "home.pitch":
+    "Je développe des applications web métier\u00a0: processus hors ligne sur tablette, API et données PostgreSQL, et les documents PDF et Excel qui en sortent.",
+  "scene.title": "Application des opérations de chantier",
+  "scene.caption":
+    "Un rapport saisi hors ligne sur la tablette se synchronise avec l’API, attend dans la file de contrôle au bureau, est validé, puis devient des documents PDF et Excel. Formes génériques, pas les vrais écrans.",
+  "scene.tablet": "Tablette · hors ligne",
+  "scene.sync": "Synchronisation",
+  "scene.review": "Contrôle au bureau",
+  "scene.validation": "validation",
+  "scene.pause": "Mettre l’animation en pause",
   "home.linkedinLink": "Profil LinkedIn",
   "home.githubLink": "Code sur GitHub",
   "home.projectsLink": "Voir les projets",

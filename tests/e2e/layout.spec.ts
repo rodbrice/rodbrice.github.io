@@ -103,7 +103,8 @@ test.describe("section index", () => {
       .getByRole("navigation", { name: "On this page" })
       .getByRole("link")
       .first();
-    await page.getByRole("button", { name: "Dark theme" }).focus();
+    // The index follows the opening, whose last control is the pause button.
+    await page.getByRole("button", { name: "Pause animation" }).focus();
     await page.keyboard.press("Tab");
     await expect(link).toBeFocused();
     await expect(link).toBeInViewport();
