@@ -83,6 +83,14 @@ Excel documents. The scene uses generic shapes, never the real screens. A
 2.2.2), a fine pointer tilts the scene by a few degrees, and reduced motion
 leaves it still.
 
+The field operations case study pins its field-to-office flow while the page
+scrolls (`FlowDiagram.astro`): the step list stays the figure's content, and
+beside it a CSS 3D scene of the same five steps lights each one in turn while a
+report travels from the tablet to the documents. Scroll-driven animations do
+all of it, with no script. Browsers without them, such as
+Firefox, reduced motion and screens too short to hold the whole figure show the
+flow drawn at once, still.
+
 The accent colour is a single hue, currently blue (`255`). To change it, edit
 `--accent-hue` in `src/styles/tokens.css` (for example `65` amber or `185`
 teal); the lightness of each theme is fixed so text contrast stays within

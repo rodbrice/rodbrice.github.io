@@ -157,13 +157,10 @@ const sections = [
       </section>
 
       {figure?.kind === "flow" && (
-        <figure data-reveal id="diagram">
-          <FlowDiagram locale={locale} label={t(figure.title)} />
-          <figcaption>
-            <strong>{t("project.figure")} 1.</strong> {t(figure.title)}.{" "}
-            {t(figure.note)}
-          </figcaption>
-        </figure>
+        <FlowDiagram locale={locale} label={t(figure.title)}>
+          <strong>{t("project.figure")} 1.</strong> {t(figure.title)}.{" "}
+          {t(figure.note)}
+        </FlowDiagram>
       )}
 
       {figure?.kind === "architecture" && (
