@@ -164,7 +164,7 @@ const sections = [
       )}
 
       {figure?.kind === "architecture" && (
-        <figure data-reveal id="diagram">
+        <figure data-reveal id="diagram" class:list={{ small: figure.small }}>
           {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex -- Keyboard users need focus to scroll the diagram horizontally. */}
           <section
             class="diagram-scroll"
@@ -232,6 +232,10 @@ const sections = [
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     border-radius: var(--radius-md);
+  }
+  /* The diagram's own width (viewBox 640) plus the frame's padding and border. */
+  .small {
+    max-inline-size: calc(40rem + 2 * var(--space-4) + 2px);
   }
   .next {
     display: grid;

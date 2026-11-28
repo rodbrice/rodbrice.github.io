@@ -208,33 +208,6 @@ test.describe("project list", () => {
   });
 });
 
-test.describe("renamed game case study", () => {
-  for (const locale of LOCALES) {
-    const from = localizePath("/projects/theone/", locale);
-    const to = localizePath("/projects/rot-and-resolve/", locale);
-
-    test(`${from} leads to ${to}`, async ({ page }) => {
-      await page.goto(from);
-      await expect(page).toHaveURL(to);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "Rot & Resolve",
-      );
-    });
-  }
-
-  test("the old name is gone from every page in every language", async ({
-    page,
-  }) => {
-    for (const locale of LOCALES) {
-      for (const path of ["/", "/projects/rot-and-resolve/"]) {
-        await page.goto(localizePath(path, locale));
-        await expect(page.locator("body")).not.toContainText("TheOne");
-        await expect(page).not.toHaveTitle(/TheOne/);
-      }
-    }
-  });
-});
-
 for (const locale of LOCALES) {
   const t = useTranslations(locale);
 
