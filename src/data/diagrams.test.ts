@@ -20,6 +20,16 @@ describe("project figures", () => {
     });
   });
 
+  it("draws the game's architecture as the only small figure", () => {
+    expect(figureFor("rot-and-resolve")).toEqual({
+      kind: "architecture",
+      title: "project.architecture",
+      note: "project.illustration",
+      small: true,
+    });
+    expect(figureFor("property-management")?.small).toBeUndefined();
+  });
+
   it.each(LOCALES)("%s labels every figure and its caption", (locale) => {
     const t = useTranslations(locale);
     for (const { title, note } of Object.values(PROJECT_FIGURES)) {

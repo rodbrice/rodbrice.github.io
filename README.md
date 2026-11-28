@@ -150,6 +150,8 @@ their first section, the business story, before the facts and figure. Figures
 are listed in `src/data/diagrams.ts`: SVG architecture diagrams in
 `src/components/Diagram.astro`, the field-to-office flow in
 `src/components/FlowDiagram.astro`; a case study without one has no figure.
+Rot & Resolve's case is text and its small architecture diagram, kept at its
+own width (`small`), with no 3D figure, canvas or simulation.
 Screenshots go in `src/assets/` and are listed under `media`; Astro serves them
 as responsive AVIF/WebP. The build fails if a project is missing in a language,
 its translations disagree on order, stack, `caseStudy`, `featured`, `status`,

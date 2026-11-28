@@ -12,6 +12,12 @@ export interface ProjectFigure {
   title: UiKey;
   /** What the figure is, stated in its caption. */
   note: UiKey;
+  /**
+   * Drawn at its own size, 40rem at most, instead of the column's full width.
+   * On a narrower screen it keeps that size and scrolls sideways, like the
+   * others, so its labels stay readable.
+   */
+  small?: true;
 }
 
 /**
@@ -30,10 +36,12 @@ export const PROJECT_FIGURES: Readonly<Record<string, ProjectFigure>> = {
     title: "project.architecture",
     note: "project.illustration",
   },
+  // The game's case is text and this small diagram: no 3D figure or simulation.
   "rot-and-resolve": {
     kind: "architecture",
     title: "project.architecture",
     note: "project.illustration",
+    small: true,
   },
 };
 
