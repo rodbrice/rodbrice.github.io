@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 
+import MiniFlow from "./MiniFlow.astro";
 import StatusMarker from "./StatusMarker.astro";
 import type { Locale } from "../i18n/locales";
 import { useTranslations } from "../i18n/ui";
@@ -31,6 +32,7 @@ const statusParts = [
 ---
 
 <article class="card" id={id}>
+  {project.flow && <MiniFlow steps={project.flow} locale={locale} />}
   <p class="kind">{project.kind}</p>
   <h4 data-title-transition={titleTransition}>{project.title}</h4>
   <dl class="lines">
@@ -84,8 +86,10 @@ const statusParts = [
 <style>
   .card {
     position: relative;
-    display: grid;
-    grid-template-rows: auto auto 1fr auto auto auto;
+    /* A column whose problem and contribution take the spare height, so the
+     * actions of cards side by side line up. */
+    display: flex;
+    flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-6);
     border: 1px solid var(--color-border);
@@ -111,6 +115,7 @@ const statusParts = [
 
   .lines {
     display: grid;
+    flex-grow: 1;
     align-content: start;
     gap: var(--space-1);
     margin: 0;

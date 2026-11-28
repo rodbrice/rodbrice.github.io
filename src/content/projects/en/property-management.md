@@ -7,6 +7,10 @@ contribution: "I am designing and building the application, from the data model 
 status: mvpInDevelopment
 order: 3
 featured: true
+flow:
+  - "Meter reading"
+  - "Energy amount"
+  - "Monthly charge"
 stack: [ASP.NET Core, PostgreSQL, Docker, CI/CD]
 confidential: true
 clientWork: false

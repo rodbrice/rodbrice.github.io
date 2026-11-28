@@ -7,6 +7,10 @@ contribution: "Je conçois et développe l’application, du modèle de données
 status: mvpInDevelopment
 order: 3
 featured: true
+flow:
+  - "Relevé de compteur"
+  - "Montant d’énergie"
+  - "Charge mensuelle"
 stack: [ASP.NET Core, PostgreSQL, Docker, CI/CD]
 confidential: true
 clientWork: false

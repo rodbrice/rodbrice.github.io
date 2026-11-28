@@ -1,0 +1,112 @@
+---
+import type { Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+import { describeFlow } from "../lib/projects";
+
+interface Props {
+  /** Two to four steps, in the words the project's case already publishes. */
+  steps: readonly string[];
+  locale: Locale;
+}
+
+/*
+ * A featured app's flow at the top of its card: the steps light up one after
+ * the other, then the cycle rests a beat. The whole flow is one image, read as
+ * a sentence; the opening's pause button and reduced motion keep it still.
+ */
+const { steps, locale } = Astro.props;
+const t = useTranslations(locale);
+const label = describeFlow(steps, {
+  label: t("card.flow"),
+  then: t("card.then"),
+});
+---
+
+<div class="mini-flow" role="img" aria-label={label}>
+  {steps.map((step, index) => (
+    <span class="link">
+      <span class="step">{step}</span>
+      {index < steps.length - 1 && <i class="arrow" />}
+    </span>
+  ))}
+</div>
+
+<style>
+  .mini-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  /* Each arrow stays with the step it leaves, so a wrapped line never starts
+   * with one. */
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .step {
+    padding: 0.125rem var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-bg);
+    font-family: var(--font-technical);
+    font-size: var(--text-xs);
+    animation: flow-step var(--duration-flow) linear infinite;
+
+    .link:nth-child(2) > & {
+      animation-delay: var(--stagger-flow);
+    }
+
+    .link:nth-child(3) > & {
+      animation-delay: calc(2 * var(--stagger-flow));
+    }
+
+    .link:nth-child(4) > & {
+      animation-delay: calc(3 * var(--stagger-flow));
+    }
+  }
+
+  /* Each step holds the light for one stagger: a quarter of the cycle, so a
+   * three-step flow rests for the last quarter before it starts again. */
+  @keyframes flow-step {
+    0%,
+    24% {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+      translate: 0 -2px;
+    }
+    26%,
+    100% {
+      border-color: var(--color-border);
+      background: var(--color-bg);
+      translate: 0 0;
+    }
+  }
+
+  .arrow {
+    position: relative;
+    inline-size: var(--space-4);
+    block-size: 1px;
+    background: var(--color-text-muted);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-start: -3px;
+      border-block: 3.5px solid transparent;
+      border-inline-start: 5px solid var(--color-text-muted);
+    }
+  }
+
+  :global(:root[data-motion="paused"]) .step {
+    animation-play-state: paused;
+  }
+</style>

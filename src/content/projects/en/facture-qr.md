@@ -7,6 +7,11 @@ contribution: "I set the scope, made the design decisions and checked each step 
 status: firstRelease
 order: 2
 featured: true
+flow:
+  - "Draft"
+  - "Issued"
+  - "Paid"
+  - "A4 PDF + QR-bill"
 stack: [C#, .NET, ASP.NET Core, PostgreSQL, React, Docker]
 source: https://github.com/rodbrice/facture-qr
 ---

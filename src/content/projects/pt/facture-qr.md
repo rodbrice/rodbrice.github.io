@@ -7,6 +7,11 @@ contribution: "Defini o escopo, tomei as decisões de projeto e conferi cada eta
 status: firstRelease
 order: 2
 featured: true
+flow:
+  - "Rascunho"
+  - "Emitida"
+  - "Paga"
+  - "PDF A4 + QR-bill"
 stack: [C#, .NET, ASP.NET Core, PostgreSQL, React, Docker]
 source: https://github.com/rodbrice/facture-qr
 ---

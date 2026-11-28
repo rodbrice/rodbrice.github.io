@@ -7,6 +7,10 @@ contribution: "Estou projetando e desenvolvendo a aplicação, do modelo de dado
 status: mvpInDevelopment
 order: 3
 featured: true
+flow:
+  - "Leitura de medidor"
+  - "Valor de energia"
+  - "Cobrança mensal"
 stack: [ASP.NET Core, PostgreSQL, Docker, CI/CD]
 confidential: true
 clientWork: false

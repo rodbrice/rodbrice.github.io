@@ -117,8 +117,11 @@ study at `/projects/<slug>/`. Set `caseStudy: false` for a card without a page,
 and `confidential: true` for private code, which adds a note that names, screens
 and code are withheld; add `clientWork: false` when it is a private project of
 the author's rather than client work. Set `featured: true` to list a card under
-"Featured work"; the rest are listed as plain rows, without a figure, under
-"Other engineering projects", and both groups keep the `order`. A row shows the
+"Featured work", with a `flow` of two to four steps in words the case already
+publishes: the card opens with them as a mini-flow whose steps light up in
+turn, read by screen readers as one sentence, paused by the opening's "Pause
+animation" button and still under reduced motion. The rest are listed as plain
+rows, without a figure, under "Other engineering projects", and both groups keep the `order`. A row shows the
 `kind`, the title (linked to the case study or public source), the `problem`,
 the `status` and the `stack`. Each card shows a one-line `problem`,
 a one-line `contribution`, a `status` (labelled per language in
@@ -131,7 +134,8 @@ are listed in `src/data/diagrams.ts`: SVG architecture diagrams in
 Screenshots go in `src/assets/` and are listed under `media`; Astro serves them
 as responsive AVIF/WebP. The build fails if a project is missing in a language,
 its translations disagree on order, stack, `caseStudy`, `featured`, `status`,
-visibility or `source`, or its card would have no action. Each skill group in
+visibility, `source` or the number of `flow` steps, a featured project has no
+`flow`, or its card would have no action. Each skill group in
 `src/data/experience.ts` lists the `projects` where it appears; the home page
 links them to their case study, or to their card when there is none.
 
