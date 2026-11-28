@@ -1,0 +1,493 @@
+---
+import type { Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+/*
+ * The field operations app as a small CSS 3D scene: a report leaves the tablet,
+ * syncs to the server, waits in the office review and becomes PDF and Excel.
+ * Generic shapes only, never a real screen; the caption carries the meaning and
+ * the scene itself is hidden from assistive technology.
+ */
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="app-flow">
+  <figure aria-labelledby="app-flow-caption">
+    <div class="stage" data-tilt aria-hidden="true">
+      <div class="floor">
+        <i class="path"></i>
+        <div class="object tablet">
+          <div class="screen">
+            <i></i>
+            <i></i>
+            <i></i>
+            <i class="signature"></i>
+          </div>
+        </div>
+        <div class="object server">
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+        <div class="object office">
+          <div class="window">
+            <b></b>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+        </div>
+        <div class="object documents">
+          <span class="sheet pdf loop">PDF</span>
+          <span class="sheet xls loop">XLS</span>
+        </div>
+        <div class="carrier loop">
+          <div class="report loop">
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+        </div>
+        <span class="tag tablet-tag">{t("scene.tablet")}</span>
+        <span class="tag sync-tag">
+          {t("scene.sync")}
+          <span class="detail">ASP.NET Core · PostgreSQL</span>
+        </span>
+        <span class="tag review-tag">
+          {t("scene.review")}
+          <span class="detail">{t("scene.validation")}</span>
+        </span>
+        <span class="tag output-tag">PDF · Excel</span>
+      </div>
+    </div>
+    <figcaption id="app-flow-caption">
+      <span class="scene-title">{`${t("scene.title")} ·`}</span>
+      {` ${t("scene.caption")} ${t("project.synthetic")}`}
+    </figcaption>
+  </figure>
+  <button type="button" class="pause" data-pause-motion aria-pressed="false">
+    <span class="pause-icon" aria-hidden="true"></span>
+    {t("scene.pause")}
+  </button>
+</div>
+
+<script>
+  import { initAppFlow } from "../scripts/app-flow";
+  initAppFlow();
+</script>
+
+<style>
+  .app-flow {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    container-type: inline-size;
+  }
+
+  figure {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    block-size: clamp(14rem, 72cqi, 27rem);
+    perspective: 1500px;
+  }
+
+  /* The scene's ground: a grid seen from above, tilted a few degrees by a fine
+   * pointer (--tilt-x and --tilt-y run from -1 to 1, see app-flow.ts). */
+  .floor {
+    position: relative;
+    inline-size: clamp(11.5rem, 60cqi, 25rem);
+    aspect-ratio: 1;
+    /* Off centre to the left, since the labels hang to the right. */
+    margin-inline-end: 12cqi;
+    border: 1px solid var(--color-border);
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 19px,
+        var(--color-grid) 19px 20px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 19px,
+        var(--color-grid) 19px 20px
+      ),
+      var(--color-surface);
+    transform: rotateX(calc(56deg - var(--tilt-y, 0) * 4deg))
+      rotateZ(calc(-38deg + var(--tilt-x, 0) * 6deg));
+    transform-style: preserve-3d;
+    transition: transform var(--duration-tilt) var(--ease-out);
+  }
+
+  .path {
+    position: absolute;
+    inset-block-start: 76%;
+    inset-inline-start: 16%;
+    inline-size: 93.5%;
+    border-block-start: 2px dashed var(--color-accent);
+    transform: rotate(-41.5deg);
+    transform-origin: 0 0;
+  }
+
+  .object {
+    position: absolute;
+    transform-style: preserve-3d;
+    translate: -50% -50%;
+  }
+
+  .tablet {
+    inset-block-start: 76%;
+    inset-inline-start: 16%;
+    inline-size: 24%;
+    aspect-ratio: 1.35;
+    padding: 3%;
+    border-radius: var(--radius-md);
+    background: var(--color-text);
+    box-shadow: 0.3rem 0.3rem 0 var(--color-shadow);
+    transform: translateZ(0.4rem);
+  }
+
+  .screen {
+    display: grid;
+    align-content: start;
+    gap: 9%;
+    block-size: 100%;
+    padding: 8% 9%;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+
+    & i {
+      display: block;
+      block-size: 0.28rem;
+      border-radius: var(--radius-sm);
+      background: var(--color-border);
+    }
+
+    & i:nth-child(2) {
+      inline-size: 70%;
+    }
+
+    & i:nth-child(3) {
+      inline-size: 85%;
+      background: var(--color-accent-soft);
+    }
+
+    & .signature {
+      block-size: 0.7rem;
+      inline-size: 55%;
+      border-block-end: 1.5px solid var(--color-accent);
+      border-radius: 0 0 60% 40%;
+      background: none;
+    }
+  }
+
+  /* Three stacked layers: the API, then the database on top. */
+  .server {
+    inset-block-start: 52%;
+    inset-inline-start: 40%;
+    inline-size: 14%;
+    aspect-ratio: 1;
+
+    & i {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid var(--color-text);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+    }
+
+    & i:nth-child(1) {
+      transform: translateZ(0.5rem);
+    }
+
+    & i:nth-child(2) {
+      transform: translateZ(1.3rem);
+    }
+
+    & i:nth-child(3) {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+      transform: translateZ(2.1rem);
+    }
+  }
+
+  .office {
+    inset-block-start: 34%;
+    inset-inline-start: 64%;
+    inline-size: 30%;
+    aspect-ratio: 1.45;
+    transform: rotateX(-90deg) translateY(-50%);
+    transform-origin: 50% 100%;
+  }
+
+  .window {
+    display: grid;
+    align-content: start;
+    gap: 7%;
+    block-size: 100%;
+    padding: 6%;
+    border: 1.5px solid var(--color-text);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: 0 0.4rem 0 var(--color-shadow);
+
+    & b {
+      inline-size: 40%;
+      block-size: 0.35rem;
+      border-radius: var(--radius-sm);
+      background: var(--color-text);
+    }
+
+    & i {
+      display: block;
+      block-size: 0.3rem;
+      border-radius: var(--radius-sm);
+      background: var(--color-border);
+    }
+
+    & i:nth-of-type(2) {
+      outline: 1px solid var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+  }
+
+  .documents {
+    inset-block-start: 13%;
+    inset-inline-start: 87%;
+    inline-size: 18%;
+    aspect-ratio: 1;
+  }
+
+  .sheet {
+    position: absolute;
+    inset-block-end: 50%;
+    display: grid;
+    place-items: end start;
+    inline-size: 60%;
+    aspect-ratio: 0.72;
+    padding: 0.2rem 0.3rem;
+    border: 1.5px solid var(--color-text);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-technical);
+    font-size: var(--text-scene);
+    font-weight: var(--font-weight-medium);
+    transform-origin: 50% 100%;
+    animation: print var(--duration-scene) var(--ease-out) infinite;
+  }
+
+  .pdf {
+    inset-inline-start: 0;
+    background: linear-gradient(
+      135deg,
+      var(--color-accent-soft) 0 22%,
+      var(--color-surface) 22%
+    );
+    transform: rotateX(-90deg);
+  }
+
+  .xls {
+    inset-inline-start: 38%;
+    transform: rotateX(-90deg) translateZ(-0.6rem);
+  }
+
+  /* The documents come out once the report reaches them. */
+  @keyframes print {
+    0%,
+    78% {
+      translate: 0 0;
+    }
+    86%,
+    96% {
+      translate: 0 -0.5rem;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  /* The report rides on a layer the size of the floor, so the move is a
+   * translate (composited) rather than a change of position. */
+  .carrier {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: carry var(--duration-scene) var(--ease-in-out) infinite;
+  }
+
+  @keyframes carry {
+    0%,
+    10% {
+      translate: 0 0;
+    }
+    28%,
+    36% {
+      translate: 24% -24%;
+    }
+    54%,
+    62% {
+      translate: 48% -42%;
+    }
+    80%,
+    96% {
+      translate: 71% -63%;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  .report {
+    position: absolute;
+    inset-block-start: 76%;
+    inset-inline-start: 16%;
+    display: grid;
+    align-content: center;
+    gap: 12%;
+    inline-size: 7%;
+    aspect-ratio: 0.72;
+    padding: 1%;
+    border: 1px solid var(--color-text);
+    background: var(--color-surface);
+    transform: translateZ(3rem);
+    translate: -50% -50%;
+    animation: deliver var(--duration-scene) linear infinite;
+
+    & i {
+      display: block;
+      block-size: 1.5px;
+      background: var(--color-text-muted);
+    }
+  }
+
+  @keyframes deliver {
+    0%,
+    88% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Labels turn back towards the viewer. */
+  .tag {
+    position: absolute;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-technical);
+    font-size: var(--text-scene-label);
+    white-space: nowrap;
+    transform: translateZ(3.6rem) rotateZ(38deg) rotateX(-56deg);
+    transform-origin: 0 100%;
+  }
+
+  .tablet-tag {
+    inset-block-start: 92%;
+    inset-inline-start: 4%;
+  }
+
+  .sync-tag {
+    inset-block-start: 64%;
+    inset-inline-start: 30%;
+  }
+
+  .review-tag {
+    inset-block-start: 44%;
+    inset-inline-start: 52%;
+  }
+
+  .output-tag {
+    inset-block-start: 4%;
+    inset-inline-start: 90%;
+  }
+
+  /* The detail sits on a second line, and is left out on a narrow scene. */
+  .detail {
+    display: block;
+    color: var(--color-text-muted);
+
+    @container (width < 30rem) {
+      display: none;
+    }
+  }
+
+  figcaption {
+    max-inline-size: 58ch;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .scene-title {
+    font-family: var(--font-technical);
+  }
+
+  /* WCAG 2.2.2: one button pauses every looping animation on the page. The
+   * script reveals it, so it never shows where it cannot work. */
+  .pause {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-2);
+    min-block-size: 2.75rem;
+    padding: var(--space-1) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+
+    &:not([data-ready]) {
+      visibility: hidden;
+    }
+
+    &:hover {
+      border-color: var(--color-accent);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+  }
+
+  /* Two bars while playing, a triangle once paused. */
+  .pause-icon {
+    inline-size: 0.6rem;
+    block-size: 0.7rem;
+    border-inline: 0.2rem solid currentColor;
+
+    [aria-pressed="true"] > & {
+      border-block: 0.35rem solid transparent;
+      border-inline-start: 0.6rem solid currentColor;
+      border-inline-end: 0;
+      block-size: 0;
+    }
+  }
+
+  :global(:root[data-motion="paused"]) .loop {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carrier,
+    .pause {
+      display: none;
+    }
+  }
+</style>

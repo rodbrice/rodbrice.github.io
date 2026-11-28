@@ -23,6 +23,9 @@
     oklch(94% 0.03 var(--accent-hue)),
     oklch(26% 0.05 var(--accent-hue))
   );
+  /* Lines and shadows in the opening scene, drawn from the text colour. */
+  --color-grid: color-mix(in oklab, var(--color-text) 9%, transparent);
+  --color-shadow: color-mix(in oklab, var(--color-text) 22%, transparent);
 
   --font-body: var(--font-sans), sans-serif;
   --font-technical: var(--font-mono), monospace;
@@ -39,6 +42,14 @@
   --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
   --text-3xl: clamp(1.6rem, 1.1rem + 2.1vw, 2.75rem);
   --text-4xl: clamp(2rem, 1.3rem + 3vw, 3.75rem);
+  /* The name on the home page, and the small labels of its scene. */
+  --text-display: clamp(3.3rem, 1rem + 13.2vw, 13.5rem);
+  --text-scene: 0.55rem;
+  --text-scene-label: clamp(0.6rem, 0.55rem + 0.25vw, 0.66rem);
+  --font-weight-display: 700;
+  --font-weight-display-from: 180;
+  --leading-display: 0.84;
+  --tracking-display: -0.055em;
 
   --leading-tight: 1.15;
   --leading-normal: 1.65;
@@ -77,6 +88,14 @@
   --duration-title: 520ms;
   --distance-page-out: -2.5rem;
   --distance-page-in: 3rem;
+
+  /* The opening: the name's letters settle one after the other, the scene's
+   * report takes this long from the tablet to the documents, and a fine
+   * pointer tilts the scene with this easing. */
+  --duration-name: 1000ms;
+  --stagger-name: 45ms;
+  --duration-scene: 7s;
+  --duration-tilt: 400ms;
 }
 
 :root[data-theme="light"] {

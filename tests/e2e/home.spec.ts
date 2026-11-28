@@ -25,8 +25,11 @@ test.describe("home page", () => {
   }) => {
     await page.goto("/");
     await expect(page).toHaveTitle("Roduit Brice · Full Stack Developer");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Roduit Brice",
+    // The letters are drawn one by one for the eye; the name reads whole.
+    const name = page.getByRole("heading", { level: 1 });
+    await expect(name).toHaveAccessibleName("Roduit Brice");
+    await expect(name.locator("[aria-hidden='true']")).toHaveText(
+      /^Roduit\s*Brice$/,
     );
     await expect(
       page.getByText("Full Stack Developer | C#/.NET · React · TypeScript"),
