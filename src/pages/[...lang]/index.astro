@@ -5,6 +5,7 @@ import { getCollection } from "astro:content";
 
 import AppFlowScene from "../../components/AppFlowScene.astro";
 import ButtonLink from "../../components/ButtonLink.astro";
+import HowIWork from "../../components/HowIWork.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import ProjectRow from "../../components/ProjectRow.astro";
 import SectionIndex from "../../components/SectionIndex.astro";
@@ -70,7 +71,6 @@ const skillProjects = (slugs: readonly string[]) =>
     };
   });
 const NAME = "Roduit Brice";
-const steps = ["understand", "prototype", "build", "review"] as const;
 
 // Structured data so search engines can tie the site to its author and profiles.
 const person = {
@@ -188,45 +188,7 @@ const person = {
           ))}
         </section>
 
-        <section
-          id="approach"
-          class="approach"
-          aria-labelledby="approach-title"
-        >
-          <div class="approach-stage">
-            <div class="approach-head">
-              <h2 data-reveal id="approach-title">
-                <span class="section-number" aria-hidden="true">
-                  02
-                </span>
-                {t("approach.title")}
-              </h2>
-              <span class="approach-progress" aria-hidden="true">
-                <span
-                  data-scroll="contain 0 100"
-                  data-scroll-source=".approach"
-                ></span>
-              </span>
-            </div>
-            <div class="steps-window">
-              <ol
-                class="steps"
-                data-scroll="contain 0 100"
-                data-scroll-source=".approach"
-              >
-                {steps.map((step, index) => (
-                  <li>
-                    <span class="step-number" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <h3>{t(`approach.${step}.title`)}</h3>
-                    <p>{t(`approach.${step}.body`)}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </section>
+        <HowIWork locale={locale} />
 
         <section id="about" class="about" aria-labelledby="about-title">
           <h2 data-reveal id="about-title">
@@ -335,7 +297,7 @@ const person = {
 
   @media (width >= 64rem) {
     .home-layout {
-      grid-template-columns: 13rem minmax(0, 1fr);
+      grid-template-columns: var(--home-index-width) minmax(0, 1fr);
       gap: var(--space-12);
     }
 
@@ -470,7 +432,6 @@ const person = {
   }
 
   .projects,
-  .approach,
   .about,
   .experience,
   .skills,
@@ -495,183 +456,6 @@ const person = {
     & + & {
       margin-block-start: var(--space-6);
     }
-  }
-
-  .approach-stage {
-    display: grid;
-    gap: var(--space-6);
-  }
-
-  .approach-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-8);
-  }
-
-  .approach-progress {
-    display: none;
-    inline-size: min(12rem, 30%);
-    block-size: 2px;
-    background: var(--color-border);
-
-    & > span {
-      display: block;
-      block-size: 100%;
-      background: var(--color-accent);
-      transform-origin: left;
-    }
-  }
-
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-6);
-    padding: 0;
-    list-style: none;
-
-    & > li {
-      display: grid;
-      align-content: start;
-      gap: var(--space-2);
-      padding-block-start: var(--space-4);
-      border-block-start: 1px solid var(--color-border);
-    }
-
-    & p {
-      color: var(--color-text-muted);
-    }
-  }
-
-  /* On a wide screen each step is a card, led by its number. */
-  @media (width >= 64rem) {
-    .steps > li {
-      align-content: start;
-      gap: var(--space-3);
-      min-block-size: 18rem;
-      padding: var(--space-8);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
-    }
-
-    .steps .step-number {
-      font-size: var(--text-4xl);
-      line-height: 1;
-    }
-  }
-
-  /* On a wide, tall enough screen, "How I work" stays pinned while its steps
-   * pass sideways, one card after another, and a bar shows how far along they
-   * are. Where the browser drives animations by scroll, CSS does it alone;
-   * elsewhere motion.ts sets the progress (data-scroll-fallback). Phones,
-   * reduced motion and browsers without either keep the plain list. */
-  @media (width >= 64rem) and (height >= 36rem) and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .approach {
-        block-size: var(--scroll-approach);
-        padding-block: 0;
-        view-timeline-name: --approach;
-        view-timeline-axis: block;
-      }
-
-      .approach-stage {
-        position: sticky;
-        inset-block-start: 0;
-        align-content: center;
-        block-size: 100svh;
-      }
-
-      .steps-window {
-        overflow: clip;
-        container-type: inline-size;
-      }
-
-      .approach-progress {
-        display: block;
-      }
-
-      .steps {
-        display: flex;
-        inline-size: max-content;
-        gap: var(--space-8);
-      }
-
-      .steps > li {
-        inline-size: min(26rem, 70cqi);
-      }
-
-      .steps,
-      .approach-progress > span {
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --approach;
-        animation-range: contain 0% contain 100%;
-      }
-
-      .steps {
-        animation-name: approach-steps;
-      }
-
-      .approach-progress > span {
-        animation-name: approach-progress;
-      }
-    }
-
-    :global(:root[data-scroll-fallback]) .approach {
-      block-size: var(--scroll-approach);
-      padding-block: 0;
-    }
-
-    :global(:root[data-scroll-fallback]) .approach-stage {
-      position: sticky;
-      inset-block-start: 0;
-      align-content: center;
-      block-size: 100svh;
-    }
-
-    :global(:root[data-scroll-fallback]) .steps-window {
-      overflow: clip;
-      container-type: inline-size;
-    }
-
-    :global(:root[data-scroll-fallback]) .approach-progress {
-      display: block;
-    }
-
-    :global(:root[data-scroll-fallback]) .steps {
-      display: flex;
-      inline-size: max-content;
-      gap: var(--space-8);
-      animation-name: approach-steps;
-    }
-
-    :global(:root[data-scroll-fallback]) .steps > li {
-      inline-size: min(26rem, 70cqi);
-    }
-
-    :global(:root[data-scroll-fallback]) .approach-progress > span {
-      animation-name: approach-progress;
-    }
-  }
-
-  @keyframes approach-steps {
-    to {
-      translate: calc(-100% + 100cqi) 0;
-    }
-  }
-
-  @keyframes approach-progress {
-    from {
-      scale: 0 1;
-    }
-  }
-
-  .step-number {
-    color: var(--color-accent);
-    font-family: var(--font-technical);
-    font-size: var(--text-sm);
   }
 
   .skill-detail {

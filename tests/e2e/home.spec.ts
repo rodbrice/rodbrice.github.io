@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { approachWindows, BUILD } from "../../src/data/approach.ts";
 import {
   AI_ASSISTED_DEVELOPMENT,
   SKILLS,
@@ -165,8 +166,37 @@ test.describe("home page", () => {
       await expect(approach.getByRole("heading", { level: 3 })).toHaveText(
         steps.map((step) => t(`approach.${step}.title`)),
       );
-      await expect(approach.locator("li p")).toHaveText(
+      await expect(approach.locator(".step-body")).toHaveText(
         steps.map((step) => t(`approach.${step}.body`)),
+      );
+    });
+
+    test(`shows the work behind each step in ${locale}`, async ({ page }) => {
+      await page.goto(localizePath("/", locale));
+      const approach = page.getByRole("region", { name: t("approach.title") });
+      await expect(approach.getByRole("figure")).toHaveCount(4);
+      // The change and its test run come from the public facture-qr
+      // repository, untranslated.
+      await expect(approach).toContainText(BUILD.test);
+      await expect(approach.locator(".del")).toHaveCount(1);
+      await expect(approach.locator(".del")).toContainText(BUILD.removed);
+      await expect(approach.locator(".add")).toHaveCount(1);
+      await expect(approach.locator(".add")).toContainText(BUILD.added);
+      await expect(approach.locator(".result")).toHaveText(
+        BUILD.results.map(
+          ({ suite, passed }) => `${suite}${String(passed)} passed`,
+        ),
+      );
+      // Every window text comes from the data module, in this language.
+      const windows = approachWindows(locale);
+      await expect(approach.locator(".bar .source")).toHaveText([
+        windows.understand.source,
+        windows.prototype.source,
+        windows.build.source,
+        windows.review.source,
+      ]);
+      await expect(approach.locator(".row b")).toHaveText(
+        windows.review.rows.map(({ label }) => label),
       );
     });
 

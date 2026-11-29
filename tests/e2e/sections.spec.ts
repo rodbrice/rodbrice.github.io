@@ -55,29 +55,62 @@ const scrollTimeline = async (page: Page, fraction: number) => {
   await settle(page);
 };
 
-/** The steps' horizontal shift, and the first and last card's edges, against
- * the window that clips them. */
-const approachLayout = (page: Page) =>
+/** How a pipeline node is drawn: queued (hollow), running (ringed), passed. */
+type NodeState = "queued" | "running" | "passed";
+
+/**
+ * Where the "How I work" band is, which steps show, whether each one's window
+ * has finished typing, and the state of each node of the pipeline.
+ */
+const approachState = (page: Page) =>
   page.evaluate(() => {
-    const box = (selector: string) => {
-      const element = document.querySelector(selector);
-      if (!element) throw new Error(`No ${selector}`);
-      return element.getBoundingClientRect();
+    const element = (selector: string) => {
+      const found = document.querySelector(selector);
+      if (!found) throw new Error(`No ${selector}`);
+      return found;
     };
-    const window = box("#approach .steps-window");
-    const first = box("#approach .steps > li:first-child");
-    const last = box("#approach .steps > li:last-child");
+    const band = element("#approach .band").getBoundingClientRect();
+    // A typed element is done when nothing of it is clipped, scaled or undrawn.
+    const done = (typed: Element) => {
+      const style = getComputedStyle(typed);
+      return (
+        /^(none|inset\((0(px|%)? ?)+\))$/.test(style.clipPath) &&
+        ["none", "1"].includes(style.scale) &&
+        ["0", "0px"].includes(style.strokeDashoffset)
+      );
+    };
     return {
-      sectionHeight: box("#approach").height,
-      stageTop: box("#approach .approach-stage").top,
-      firstLeft: first.left - window.left,
-      lastRight: last.right - window.right,
-      progress: getComputedStyle(
-        document.querySelector("#approach .approach-progress > span") ??
-          document.body,
-      ).scale,
+      sectionHeight: element("#approach").getBoundingClientRect().height,
+      band: {
+        top: band.top,
+        left: band.left,
+        width: band.width,
+        position: getComputedStyle(element("#approach .band")).position,
+      },
+      head: element("#approach .head").getBoundingClientRect().top,
+      steps: [...document.querySelectorAll("#approach .step")].map((step) => {
+        const style = getComputedStyle(step);
+        return {
+          opacity: Number(style.opacity),
+          onTop: style.zIndex === "1",
+          typed: [...step.querySelectorAll(".typed")].every(done),
+        };
+      }),
+      nodes: [...document.querySelectorAll("#approach .node")].map(
+        (node): NodeState => {
+          // Hollow, filled with the ring's colour, or filled with the band's.
+          const { backgroundColor, borderColor } = getComputedStyle(node);
+          if (/\/ 0\)$|^rgba\(0, 0, 0, 0\)$/.test(backgroundColor))
+            return "queued";
+          return backgroundColor === borderColor ? "passed" : "running";
+        },
+      ),
+      rail: getComputedStyle(element("#approach .rail > span")).scale,
     };
   });
+
+/** The four quarters of the pinned range, one per step. */
+const STEPS = [0, 1, 2, 3] as const;
 
 const nameWeight = (page: Page) =>
   page.evaluate(() =>
@@ -172,26 +205,46 @@ test.describe("sections that move with scrolling", () => {
           await settle(page);
           expect(await nameWeight(page)).toBe(900);
 
-          // "How I work" stays pinned while its cards pass sideways.
+          // "How I work" stays pinned from edge to edge while its four steps
+          // take turns, the pipeline following them and each window typing in.
           await scrollApproach(page, 0);
-          const start = await approachLayout(page);
-          expect(start.sectionHeight).toBeGreaterThan(DESKTOP.height * 2);
-          expect(Math.abs(start.stageTop)).toBeLessThanOrEqual(2);
-          expect(start.firstLeft).toBeGreaterThanOrEqual(0);
-          expect(start.lastRight).toBeGreaterThan(0);
-          expect(start.progress).toBe("0 1");
+          const start = await approachState(page);
+          expect(start.sectionHeight).toBeGreaterThan(DESKTOP.height * 4);
+          expect(Math.abs(start.band.top)).toBeLessThanOrEqual(2);
+          expect(Math.abs(start.band.left)).toBeLessThanOrEqual(1);
+          expect(start.band.width).toBeCloseTo(DESKTOP.width, 0);
+          expect(start.steps.map(({ opacity }) => opacity)).toEqual([
+            1, 0, 0, 0,
+          ]);
+          expect(start.rail).toBe("0 1");
 
-          await scrollApproach(page, 0.5);
-          const middle = await approachLayout(page);
-          expect(Math.abs(middle.stageTop)).toBeLessThanOrEqual(2);
-          expect(middle.firstLeft).toBeLessThan(0);
-          expect(middle.lastRight).toBeGreaterThan(0);
+          for (const step of STEPS) {
+            await scrollApproach(page, (step + 0.5) / 4);
+            const state = await approachState(page);
+            expect(Math.abs(state.band.top)).toBeLessThanOrEqual(2);
+            // Only this step shows, on top of the others.
+            expect(state.steps.map(({ opacity }) => opacity)).toEqual(
+              STEPS.map((other) => (other === step ? 1 : 0)),
+            );
+            expect(state.steps[step]).toEqual({
+              opacity: 1,
+              onTop: true,
+              typed: true,
+            });
+            expect(state.nodes).toEqual(
+              STEPS.map((other): NodeState => {
+                if (other < step) return "passed";
+                return other === step ? "running" : "queued";
+              }),
+            );
+          }
 
           await scrollApproach(page, 1);
-          const end = await approachLayout(page);
-          expect(Math.abs(end.stageTop)).toBeLessThanOrEqual(2);
-          expect(Math.abs(end.lastRight)).toBeLessThanOrEqual(1);
-          expect(Number(end.progress.split(" ")[0])).toBeCloseTo(1, 2);
+          const end = await approachState(page);
+          expect(Math.abs(end.band.top)).toBeLessThanOrEqual(2);
+          expect(end.steps.map(({ opacity }) => opacity)).toEqual([0, 0, 0, 1]);
+          expect(end.steps[3]?.typed).toBe(true);
+          expect(Number(end.rail.split(" ")[0])).toBeCloseTo(1, 2);
 
           // The experience rail draws itself down as the screen's middle passes,
           // lighting each entry's dot on the way.
@@ -217,19 +270,39 @@ test.describe("sections that move with scrolling", () => {
     );
   }
 
-  test("keeps a plain list of steps on a phone", async ({ page }) => {
+  test("keeps a list of steps on a phone, the pipeline held at the top of the band", async ({
+    page,
+  }) => {
     await page.setViewportSize(PHONE);
     await page.goto("/");
     await scrollApproach(page, 0.5);
-    const layout = await approachLayout(page);
-    expect(layout.sectionHeight).toBeLessThan(PHONE.height * 2);
-    expect(layout.firstLeft).toBe(0);
-    expect(layout.lastRight).toBe(0);
-    await expect(page.locator(".approach-progress")).toBeHidden();
-    await expect(page.locator("#approach .steps")).toHaveCSS(
-      "translate",
-      "none",
-    );
+    const state = await approachState(page);
+    expect(state.band.position).not.toBe("sticky");
+    expect(state.band.top).toBeLessThan(0);
+    expect(Math.abs(state.band.left)).toBeLessThanOrEqual(1);
+    expect(state.band.width).toBeCloseTo(PHONE.width, 0);
+    expect(state.steps.every(({ opacity }) => opacity === 1)).toBe(true);
+    if (await page.evaluate(() => CSS.supports("animation-timeline: view()")))
+      expect(Math.abs(state.head)).toBeLessThanOrEqual(1);
+    // Each window has typed every line by the time it reaches the upper part
+    // of the screen.
+    for (const step of STEPS) {
+      await page.evaluate((step) => {
+        const window = document.querySelectorAll("#approach .window")[step];
+        if (!window) throw new Error(`No window ${String(step)}`);
+        scrollBy(0, window.getBoundingClientRect().bottom - innerHeight * 0.4);
+      }, step);
+      await settle(page);
+      expect((await approachState(page)).steps[step]?.typed).toBe(true);
+    }
+    // The diff drops its indent, so the removed line fits on one line.
+    await expect(page.locator("#approach .indent").first()).toBeHidden();
+    const removed = page.locator("#approach .del");
+    const { height, lineHeight } = await removed.evaluate((line) => ({
+      height: line.getBoundingClientRect().height,
+      lineHeight: parseFloat(getComputedStyle(line).lineHeight),
+    }));
+    expect(height).toBeLessThan(lineHeight * 1.5);
   });
 
   test("reduced motion keeps every section still and in place", async ({
@@ -247,10 +320,15 @@ test.describe("sections that move with scrolling", () => {
     await settle(page);
     expect(await nameWeight(page)).toBe(700);
     await scrollApproach(page, 0.5);
-    const layout = await approachLayout(page);
-    expect(layout.sectionHeight).toBeLessThan(DESKTOP.height * 2);
-    expect(layout.firstLeft).toBe(0);
-    expect(layout.lastRight).toBeLessThanOrEqual(0);
+    const approach = await approachState(page);
+    expect(approach.band.position).not.toBe("sticky");
+    expect(approach.steps).toEqual(
+      STEPS.map(() => ({ opacity: 1, onTop: false, typed: true })),
+    );
+    await expect(page.locator("#approach .typed").first()).toHaveCSS(
+      "clip-path",
+      "none",
+    );
     await scrollTimeline(page, 0.8);
     expect(await railScale(page)).toBe(1);
     expect(new Set(await entriesLit(page))).toEqual(new Set([1]));
@@ -312,9 +390,12 @@ test.describe("sections that move with scrolling", () => {
       await page.setViewportSize(DESKTOP);
       await page.goto("/");
       for (const [scroll, section] of [
-        [() => scrollApproach(page, 0.5), "#approach"],
-        [() => scrollTimeline(page, 0.2), "#experience"],
-      ] as const) {
+        ...[0.12, 0.37, 0.62, 0.87].map(
+          (fraction) =>
+            [() => scrollApproach(page, fraction), "#approach"] as const,
+        ),
+        [() => scrollTimeline(page, 0.2), "#experience"] as const,
+      ]) {
         await scroll();
         const results = await new AxeBuilder({ page })
           .include(section)

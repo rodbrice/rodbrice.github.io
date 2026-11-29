@@ -7,6 +7,9 @@ html {
   font-family: var(--font-body);
   font-size: 100%;
   line-height: var(--leading-normal);
+  /* "How I work" spans the viewport with 100vw, which counts a classic
+   * scrollbar; clip the few pixels it adds instead of scrolling sideways. */
+  overflow-x: clip;
 }
 
 body {

@@ -74,6 +74,7 @@ const en = {
   "about.availability":
     "I am open to software developer positions in Switzerland and to freelance projects.",
   "approach.title": "How I work",
+  "approach.stage": "stage",
   "approach.understand.title": "Understand the workflow",
   "approach.understand.body":
     "I start from how the work is done today, working directly with the people who do it to clarify their rules.",
@@ -177,6 +178,7 @@ const pt: Dictionary = {
   "about.availability":
     "Estou aberto a vagas de desenvolvedor de software na Suíça e a projetos freelance.",
   "approach.title": "Como eu trabalho",
+  "approach.stage": "etapa",
   "approach.understand.title": "Entender o fluxo de trabalho",
   "approach.understand.body":
     "Parto de como o trabalho é feito hoje, diretamente com quem o faz, para esclarecer as regras.",
@@ -276,6 +278,7 @@ const fr: Dictionary = {
   "about.availability":
     "Je suis ouvert à un poste de développeur logiciel en Suisse ainsi qu’à des missions freelance.",
   "approach.title": "Ma façon de travailler",
+  "approach.stage": "étape",
   "approach.understand.title": "Comprendre le processus",
   "approach.understand.body":
     "Je pars de la façon dont le travail se fait aujourd’hui, directement avec les personnes concernées, pour clarifier leurs règles.",

@@ -1,0 +1,1205 @@
+---
+import { approachWindows } from "../data/approach";
+import type { Locale } from "../i18n/locales";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+/*
+ * "How I work" as a build pipeline, on a dark band from edge to edge. Each
+ * step has a window beside it with the work it produces: recorded decisions,
+ * a tablet prototype, a diff and its test run, a review. On a wide, tall
+ * enough screen the band is pinned while the steps take turns, one quarter of
+ * the pinned range each, and each window's lines type in. Ranges are written
+ * twice: in the stylesheet, and in data-scroll for motion.ts where the
+ * browser cannot drive animations by scroll.
+ */
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const windows = approachWindows(locale);
+const steps = ["understand", "prototype", "build", "review"] as const;
+
+/** A step's quarter of the pinned range, in % of it. */
+const quarter = (step: number) =>
+  `contain ${String(step * 25)} ${String(step * 25 + 25)}`;
+/**
+ * The range in which line `index` of `count` types in, in step `step`. The
+ * stylesheet computes the same from --k, --i and --n.
+ */
+const typed = (step: number, index: number, count: number) => {
+  const start = step * 25 + 2 + index * Math.min(1.6, 8 / count);
+  return `contain ${start.toFixed(2)} ${(start + 2.5).toFixed(2)}`;
+};
+const source = ".approach";
+const number = (index: number) => String(index + 1).padStart(2, "0");
+const { understand, prototype, build, review } = windows;
+---
+
+<section id="approach" class="approach" aria-labelledby="approach-title">
+  <div class="band">
+    <div class="stage">
+      <div class="head">
+        <h2 data-reveal id="approach-title">
+          <span class="section-number" aria-hidden="true">
+            02
+          </span>
+          {t("approach.title")}
+        </h2>
+        <div class="pipeline" aria-hidden="true">
+          <span class="rail">
+            <span
+              data-scroll="contain 0 100"
+              data-scroll-source={source}
+            ></span>
+          </span>
+          <ol>
+            {steps.map((step, index) => (
+              <li>
+                <span
+                  class="node"
+                  data-scroll={quarter(index)}
+                  data-scroll-source={source}
+                />
+                <span class="node-number">{number(index)}</span>
+                <span class="node-label">
+                  {t(`approach.${step}.title`).split(" ")[0]}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <ol class="steps">
+        {steps.map((step, index) => (
+          <li
+            class="step"
+            data-scroll={quarter(index)}
+            data-scroll-source={source}
+          >
+            <div
+              class="step-text"
+              data-scroll={quarter(index)}
+              data-scroll-source={source}
+            >
+              <p class="step-label" aria-hidden="true">
+                {t("approach.stage")} {number(index)} / 04
+              </p>
+              <h3>{t(`approach.${step}.title`)}</h3>
+              <p class="step-body">{t(`approach.${step}.body`)}</p>
+            </div>
+            <figure
+              class="window"
+              data-scroll={quarter(index)}
+              data-scroll-source={source}
+            >
+              <figcaption class="bar">
+                <span class="tab">{windows[step].tab}</span>
+                <span class="source">{windows[step].source}</span>
+              </figcaption>
+
+              {step === "understand" && (
+                <div class="lines">
+                  {[
+                    { kind: "heading", text: `# ${understand.today}` },
+                    { kind: "muted", text: understand.todayLine },
+                    { kind: "heading", text: `# ${understand.decisions}` },
+                    ...understand.decisionLines.map((text) => ({
+                      kind: "decision",
+                      text,
+                    })),
+                  ].map(({ kind, text }, line, all) => (
+                    <p
+                      class={`line typed ${kind}`}
+                      data-scroll={typed(index, line, all.length)}
+                      data-scroll-source={source}
+                    >
+                      {kind === "decision" && (
+                        <span class="passed" aria-hidden="true">
+                          ✓{" "}
+                        </span>
+                      )}
+                      {text}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {step === "prototype" && (
+                <div class="prototype">
+                  <div class="tablet">
+                    {prototype.fields.map((label, field) => (
+                      <div class="field">
+                        <span>{label}</span>
+                        <i
+                          class="typed"
+                          data-scroll={typed(index, field, 6)}
+                          data-scroll-source={source}
+                        />
+                      </div>
+                    ))}
+                    <div class="field signature">
+                      <span>{prototype.signature}</span>
+                      <svg viewBox="0 0 160 40" aria-hidden="true">
+                        <path
+                          class="typed"
+                          pathLength="1"
+                          d="M6 30c10-22 16-22 14-4s8 6 14-8 10-10 10 4 10 10 20-10 8 2 10 10 18-12 12 8 20 6 30-6"
+                          data-scroll={typed(index, 4, 6)}
+                          data-scroll-source={source}
+                        />
+                      </svg>
+                    </div>
+                    <p class="chip">
+                      <span class="dot" aria-hidden="true" />
+                      {prototype.offline}
+                    </p>
+                  </div>
+                  <p
+                    class="stamp typed"
+                    data-scroll={typed(index, 5, 6)}
+                    data-scroll-source={source}
+                  >
+                    <span class="passed" aria-hidden="true">
+                      ✓{" "}
+                    </span>
+                    {prototype.validated}
+                  </p>
+                </div>
+              )}
+
+              {step === "build" && (
+                <div class="lines">
+                  {[
+                    { kind: "file", mark: "", text: build.file },
+                    { kind: "context", mark: "  ", text: build.context },
+                    { kind: "del", mark: "- ", text: build.removed },
+                    { kind: "add", mark: "+ ", text: build.added },
+                    { kind: "command", mark: "", text: build.command },
+                    { kind: "test", mark: "", text: build.test },
+                    ...build.results.map(({ suite, passed }) => ({
+                      kind: "result",
+                      mark: "",
+                      text: suite,
+                      passed,
+                    })),
+                  ].map(({ kind, mark, text, ...rest }, line, all) => (
+                    <p
+                      class={`line typed ${kind}`}
+                      data-scroll={typed(index, line, all.length)}
+                      data-scroll-source={source}
+                    >
+                      {mark && <span class="mark">{mark}</span>}
+                      {(kind === "del" || kind === "add") && (
+                        <span class="indent">{"    "}</span>
+                      )}
+                      {kind === "test" && (
+                        <span class="passed" aria-hidden="true">
+                          ✓{" "}
+                        </span>
+                      )}
+                      {kind === "result" ? <span>{text}</span> : text}
+                      {"passed" in rest && <b>{rest.passed} passed</b>}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {step === "review" && (
+                <div class="lines review">
+                  {review.rows.map(({ label, value, mark }, line, all) => (
+                    <p
+                      class="line typed row"
+                      data-scroll={typed(index, line, all.length)}
+                      data-scroll-source={source}
+                    >
+                      <b>{label}</b>
+                      <span>
+                        {mark === "running" && (
+                          <span class="dot" aria-hidden="true" />
+                        )}
+                        {value}
+                        {mark === "passed" && (
+                          <span class="passed" aria-hidden="true">
+                            {" "}
+                            ✓
+                          </span>
+                        )}
+                      </span>
+                    </p>
+                  ))}
+                </div>
+              )}
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .approach {
+    /* The band's left edge moves from the content column to the viewport's:
+     * the page's margin, plus the section index and its gap from 64rem (the
+     * columns of .home-layout). */
+    --content-left: calc(
+      (100vw - min(100vw - 2 * var(--page-gutter), var(--page-width))) / 2
+    );
+
+    scroll-margin-block-start: var(--space-8);
+
+    @media (width >= 64rem) {
+      --content-left: calc(
+        (100vw - min(100vw - 2 * var(--page-gutter), var(--page-width))) / 2 +
+          var(--home-index-width) + var(--space-12)
+      );
+    }
+  }
+
+  /* The band paints over the sticky section index beside it. */
+  .band {
+    position: relative;
+    inline-size: 100vw;
+    margin-inline-start: calc(-1 * var(--content-left));
+    padding-block: var(--space-16) var(--space-24);
+    /* Below it, the next section's own top border marks the edge. */
+    border-block-start: 1px solid var(--color-band-edge);
+    background: var(--color-band);
+  }
+
+  /* Inside the band every token takes its dark value. */
+  .stage {
+    display: grid;
+    gap: var(--space-8);
+    inline-size: min(100vw - 2 * var(--page-gutter), var(--page-width));
+    margin-inline: auto;
+    color-scheme: dark;
+    background: inherit;
+    color: var(--color-text);
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-6);
+    background: inherit;
+  }
+
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    font-size: var(--text-3xl);
+  }
+
+  .section-number {
+    color: var(--color-accent);
+    font-family: var(--font-technical);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-normal);
+    letter-spacing: normal;
+  }
+
+  /* The pipeline: four nodes on a rail, queued, running, then passed. */
+  .pipeline {
+    position: relative;
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: var(--text-xs);
+
+    & ol {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 0;
+      list-style: none;
+    }
+
+    & li {
+      display: grid;
+      position: relative;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2);
+      min-inline-size: 0;
+    }
+
+    & li:nth-child(1) {
+      --k: 0;
+    }
+
+    & li:nth-child(2) {
+      --k: 1;
+    }
+
+    & li:nth-child(3) {
+      --k: 2;
+    }
+
+    & li:nth-child(4) {
+      --k: 3;
+    }
+  }
+
+  .node {
+    grid-column: 1 / -1;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+  }
+
+  .node-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+
+  .rail {
+    position: absolute;
+    inset-inline: 0.4rem 0;
+    inset-block-start: calc(0.4375rem - 1px);
+    block-size: 2px;
+    background: var(--color-border);
+
+    & > span {
+      display: block;
+      block-size: 100%;
+      background: var(--color-accent);
+      transform-origin: left;
+    }
+  }
+
+  /* A step: its text, then its window. */
+  .steps {
+    display: grid;
+    gap: var(--space-16);
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: grid;
+    align-items: center;
+    gap: var(--space-6);
+    /* The steps sit far below the opening: the browser skips their layout and
+     * paint until they come near, which keeps the page's first task short.
+     * Not on the section, whose paint containment would clip the band. */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 44rem;
+
+    /* --n: how many lines type in, for the gap between them (see typed()). */
+    &:nth-child(1) {
+      --k: 0;
+      --n: 6;
+    }
+
+    &:nth-child(2) {
+      --k: 1;
+      --n: 6;
+    }
+
+    &:nth-child(3) {
+      --k: 2;
+      --n: 9;
+    }
+
+    &:nth-child(4) {
+      --k: 3;
+      --n: 4;
+    }
+  }
+
+  .step-text {
+    display: grid;
+    align-content: center;
+    gap: var(--space-3);
+
+    & h3 {
+      font-size: var(--text-3xl);
+    }
+  }
+
+  .step-label {
+    color: var(--color-accent);
+    font-family: var(--font-technical);
+    font-size: var(--text-sm);
+    text-transform: lowercase;
+  }
+
+  .step-body {
+    max-inline-size: 36ch;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .window {
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
+    /* Clip, not hidden: a scroll container would become the view timeline
+     * its lines type in against on a phone. */
+    overflow: clip;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-window);
+    container: window / inline-size;
+  }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: var(--text-xs);
+  }
+
+  .tab {
+    color: var(--color-text);
+  }
+
+  .source {
+    text-align: end;
+  }
+
+  /* The moment each typed element starts and ends, in % of the pinned range:
+   * its step's quarter, 2% in, then one gap per line (see typed()). Every
+   * line is typed by 12%, before the middle of the quarter. */
+  .typed {
+    --lo: calc(var(--k) * 25% + 2% + var(--i) * min(1.6%, 8% / var(--n)));
+    --hi: calc(var(--lo) + 2.5%);
+  }
+
+  .line:nth-child(1) {
+    --i: 0;
+  }
+
+  .line:nth-child(2) {
+    --i: 1;
+  }
+
+  .line:nth-child(3) {
+    --i: 2;
+  }
+
+  .line:nth-child(4) {
+    --i: 3;
+  }
+
+  .line:nth-child(5) {
+    --i: 4;
+  }
+
+  .line:nth-child(6) {
+    --i: 5;
+  }
+
+  .line:nth-child(7) {
+    --i: 6;
+  }
+
+  .line:nth-child(8) {
+    --i: 7;
+  }
+
+  .line:nth-child(9) {
+    --i: 8;
+  }
+
+  .lines {
+    display: grid;
+    gap: 0.15rem;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+    font-family: var(--font-technical);
+    font-size: clamp(0.7rem, 0.5rem + 0.78vw, 1.15rem);
+    line-height: 1.65;
+  }
+
+  .line {
+    overflow-wrap: anywhere;
+  }
+
+  .heading {
+    margin-block-start: var(--space-2);
+    color: var(--color-accent);
+
+    &:first-child {
+      margin-block-start: 0;
+    }
+  }
+
+  .muted,
+  .context,
+  .file,
+  .result {
+    color: var(--color-text-muted);
+  }
+
+  .file {
+    margin-block-end: var(--space-1);
+    font-size: 0.9em;
+  }
+
+  .context,
+  .del,
+  .add {
+    white-space: pre-wrap;
+  }
+
+  .del,
+  .add {
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+
+  .del {
+    background: color-mix(in oklab, var(--color-diff-del) 14%, transparent);
+    color: var(--color-diff-del);
+  }
+
+  .add {
+    background: color-mix(in oklab, var(--color-diff-add) 14%, transparent);
+    color: var(--color-diff-add);
+  }
+
+  .command {
+    margin-block-start: var(--space-3);
+  }
+
+  .test {
+    word-break: break-all;
+  }
+
+  .result {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+
+    & b {
+      color: var(--color-diff-add);
+      font-weight: var(--font-weight-medium);
+      white-space: nowrap;
+    }
+  }
+
+  .passed {
+    color: var(--color-diff-add);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--color-border);
+
+    &:last-child {
+      border: 0;
+    }
+
+    & b {
+      color: var(--color-text-muted);
+      font-weight: var(--font-weight-normal);
+    }
+  }
+
+  .dot {
+    display: inline-block;
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    margin-inline-end: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    box-shadow: 0 0 0 0.25rem
+      color-mix(in oklab, var(--color-accent) 25%, transparent);
+    vertical-align: 0.05em;
+  }
+
+  /* The tablet prototype: fields that fill, a signature, the offline chip. */
+  .prototype {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+
+  .tablet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 2px solid color-mix(in oklab, var(--color-border), white 12%);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+
+    &:nth-child(1) {
+      --i: 0;
+    }
+
+    &:nth-child(2) {
+      --i: 1;
+    }
+
+    &:nth-child(3) {
+      --i: 2;
+    }
+
+    &:nth-child(4) {
+      --i: 3;
+    }
+
+    & i,
+    & svg {
+      border-radius: var(--radius-sm);
+      background: color-mix(
+        in oklab,
+        var(--color-accent) 16%,
+        var(--color-surface)
+      );
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklab, var(--color-accent) 30%, var(--color-surface));
+    }
+
+    & i {
+      display: block;
+      block-size: 2.25rem;
+      transform-origin: left;
+    }
+  }
+
+  .signature {
+    --i: 4;
+
+    grid-column: 1 / -1;
+
+    & svg {
+      inline-size: 100%;
+      block-size: 3.25rem;
+      padding: var(--space-1) var(--space-2);
+    }
+
+    & path {
+      fill: none;
+      stroke: var(--color-text);
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.2;
+    }
+  }
+
+  .chip {
+    grid-column: 1 / -1;
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: var(--text-xs);
+  }
+
+  .stamp {
+    --i: 5;
+
+    color: var(--color-diff-add);
+    font-family: var(--font-technical);
+    font-size: var(--text-sm);
+  }
+
+  /* In a narrow window (a phone, or a 1024 px screen) the diff lines lose
+   * their indent, so the removed line still fits on one line. */
+  @container window (width < 36rem) {
+    .indent {
+      display: none;
+    }
+  }
+
+  /* In a phone's window a review row's label sits above its value. */
+  @container window (width < 28rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+
+  /* A phone: the band is a list, and the pipeline shows only its numbers. */
+  @media (width < 40rem) {
+    .node-label {
+      display: none;
+    }
+
+    .pipeline {
+      font-size: var(--text-sm);
+    }
+  }
+
+  /* Phones and short screens: each window's lines type in as it comes into
+   * view, and the pipeline, held at the top of the band, follows the steps. */
+  @media (prefers-reduced-motion: no-preference) and ((width < 64rem) or (height < 36rem)) {
+    @supports (animation-timeline: view()) {
+      .approach {
+        timeline-scope: --step-1, --step-2, --step-3, --step-4;
+        view-timeline-name: --approach;
+        view-timeline-axis: block;
+      }
+
+      .step:nth-child(1) {
+        view-timeline-name: --step-1;
+      }
+
+      .step:nth-child(2) {
+        view-timeline-name: --step-2;
+      }
+
+      .step:nth-child(3) {
+        view-timeline-name: --step-3;
+      }
+
+      .step:nth-child(4) {
+        view-timeline-name: --step-4;
+      }
+
+      .head {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        margin-block: calc(-1 * var(--space-4));
+        padding-block: var(--space-4);
+      }
+
+      .node,
+      .rail > span,
+      .typed {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+      }
+
+      .node {
+        animation-name: hiw-node;
+        animation-range: entry 60% exit 40%;
+      }
+
+      .pipeline li:nth-child(1) .node {
+        animation-timeline: --step-1;
+      }
+
+      .pipeline li:nth-child(2) .node {
+        animation-timeline: --step-2;
+      }
+
+      .pipeline li:nth-child(3) .node {
+        animation-timeline: --step-3;
+      }
+
+      .pipeline li:nth-child(4) .node {
+        animation-timeline: --step-4;
+      }
+
+      .rail > span {
+        animation-name: hiw-rail;
+        animation-timeline: --approach;
+        animation-range: contain 0% contain 100%;
+      }
+
+      .typed {
+        animation-timeline: view();
+        animation-range: entry 100% cover 45%;
+      }
+
+      .line,
+      .stamp {
+        animation-name: hiw-type;
+      }
+
+      .field i {
+        animation-name: hiw-fill;
+      }
+
+      .signature path {
+        animation-name: hiw-sign;
+      }
+    }
+  }
+
+  /* Wide: text and window side by side, in larger type. */
+  @media (width >= 64rem) {
+    .head {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-12);
+    }
+
+    .pipeline {
+      font-size: var(--text-sm);
+    }
+
+    .step {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-12);
+    }
+
+    .step-text h3 {
+      font-size: var(--text-4xl);
+    }
+
+    .step-body {
+      font-size: var(--text-xl);
+      line-height: 1.5;
+    }
+  }
+
+  /* Wide and tall enough: the band is pinned for about four screens, one step
+   * at a time, each window typing in. Where the browser drives animations by
+   * scroll, CSS does it alone; elsewhere motion.ts sets the progress
+   * (data-scroll-fallback). Reduced motion and browsers without either keep
+   * the list. */
+  @media (width >= 64rem) and (height >= 36rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .approach {
+        block-size: var(--scroll-approach);
+        view-timeline-name: --approach;
+        view-timeline-axis: block;
+      }
+
+      .band {
+        position: sticky;
+        inset-block-start: 0;
+        block-size: 100svh;
+        padding-block: var(--space-12);
+      }
+
+      .stage {
+        grid-template-rows: auto minmax(0, 1fr);
+        block-size: 100%;
+      }
+
+      .steps {
+        align-items: center;
+        gap: 0;
+      }
+
+      /* The steps share one cell; the padding keeps each window's shadow and
+       * its entrance inside the step's paint containment. */
+      .step {
+        grid-area: 1 / 1;
+        padding-block: var(--space-8);
+      }
+
+      .window {
+        min-block-size: min(46svh, 27rem);
+        max-block-size: calc(100svh - 12rem);
+      }
+
+      .step,
+      .step-text,
+      .window,
+      .node {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --approach;
+        animation-range: contain calc(var(--k) * 25%) contain
+          calc(var(--k) * 25% + 25%);
+      }
+
+      .rail > span {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --approach;
+        animation-range: contain 0% contain 100%;
+      }
+
+      .typed {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --approach;
+        animation-range: contain var(--lo) contain var(--hi);
+      }
+    }
+
+    :global(:root[data-scroll-fallback]) .approach {
+      block-size: var(--scroll-approach);
+    }
+
+    :global(:root[data-scroll-fallback]) .band {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100svh;
+      padding-block: var(--space-12);
+    }
+
+    :global(:root[data-scroll-fallback]) .stage {
+      grid-template-rows: auto minmax(0, 1fr);
+      block-size: 100%;
+    }
+
+    :global(:root[data-scroll-fallback]) .steps {
+      align-items: center;
+      gap: 0;
+    }
+
+    :global(:root[data-scroll-fallback]) .step {
+      grid-area: 1 / 1;
+      padding-block: var(--space-8);
+    }
+
+    :global(:root[data-scroll-fallback]) .window {
+      min-block-size: min(46svh, 27rem);
+      max-block-size: calc(100svh - 12rem);
+    }
+
+    .lines {
+      gap: 0.3rem;
+      padding: var(--space-6);
+    }
+
+    .prototype {
+      padding: var(--space-8);
+    }
+
+    .step {
+      animation-name: hiw-step;
+
+      &:first-child {
+        animation-name: hiw-step-first;
+      }
+
+      &:last-child {
+        animation-name: hiw-step-last;
+      }
+    }
+
+    .step-text {
+      animation-name: hiw-text;
+    }
+
+    .step:first-child .step-text {
+      animation-name: hiw-text-first;
+    }
+
+    .step:last-child .step-text {
+      animation-name: hiw-text-last;
+    }
+
+    .window {
+      animation-name: hiw-window;
+    }
+
+    .step:first-child .window {
+      animation-name: hiw-window-first;
+    }
+
+    .step:last-child .window {
+      animation-name: hiw-window-last;
+    }
+
+    .node {
+      animation-name: hiw-node;
+    }
+
+    .rail > span {
+      animation-name: hiw-rail;
+    }
+
+    .line,
+    .stamp {
+      animation-name: hiw-type;
+    }
+
+    .field i {
+      animation-name: hiw-fill;
+    }
+
+    .signature path {
+      animation-name: hiw-sign;
+    }
+  }
+
+  /* A step shows for its quarter; the first is there from the start and the
+   * last stays to the end. The others are transparent, not hidden, so a
+   * screen reader still reads all four; the one showing sits on top, where
+   * the pointer and text selection reach it. */
+  @keyframes hiw-step {
+    0% {
+      z-index: 0;
+      opacity: 0;
+    }
+
+    10%,
+    88% {
+      z-index: 1;
+      opacity: 1;
+    }
+
+    100% {
+      z-index: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes hiw-step-first {
+    0%,
+    88% {
+      z-index: 1;
+      opacity: 1;
+    }
+
+    100% {
+      z-index: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes hiw-step-last {
+    0% {
+      z-index: 0;
+      opacity: 0;
+    }
+
+    10%,
+    100% {
+      z-index: 1;
+      opacity: 1;
+    }
+  }
+
+  /* A window tilts in from below and tilts away above. */
+  @keyframes hiw-window {
+    0% {
+      transform: perspective(1200px) rotateX(14deg) translateY(4rem) scale(0.96);
+    }
+
+    16%,
+    86% {
+      transform: none;
+    }
+
+    100% {
+      transform: perspective(1200px) rotateX(-8deg) translateY(-3rem)
+        scale(0.97);
+    }
+  }
+
+  @keyframes hiw-window-first {
+    0%,
+    86% {
+      transform: none;
+    }
+
+    100% {
+      transform: perspective(1200px) rotateX(-8deg) translateY(-3rem)
+        scale(0.97);
+    }
+  }
+
+  @keyframes hiw-window-last {
+    0% {
+      transform: perspective(1200px) rotateX(14deg) translateY(4rem) scale(0.96);
+    }
+
+    16%,
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes hiw-text {
+    0% {
+      translate: 0 2rem;
+    }
+
+    14%,
+    86% {
+      translate: 0 0;
+    }
+
+    100% {
+      translate: 0 -1.5rem;
+    }
+  }
+
+  @keyframes hiw-text-first {
+    0%,
+    86% {
+      translate: 0 0;
+    }
+
+    100% {
+      translate: 0 -1.5rem;
+    }
+  }
+
+  @keyframes hiw-text-last {
+    0% {
+      translate: 0 2rem;
+    }
+
+    14%,
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  /* A node: queued (hollow), running (ringed), passed (filled). */
+  @keyframes hiw-node {
+    0% {
+      border-color: var(--color-text-muted);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    6%,
+    90% {
+      border-color: var(--color-accent);
+      background: var(--color-surface);
+      box-shadow: 0 0 0 0.3rem
+        color-mix(in oklab, var(--color-accent) 25%, transparent);
+    }
+
+    100% {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      box-shadow: none;
+    }
+  }
+
+  @keyframes hiw-rail {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  /* Text is typed by uncovering it, never by fading it. */
+  @keyframes hiw-type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes hiw-fill {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  @keyframes hiw-sign {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+</style>
