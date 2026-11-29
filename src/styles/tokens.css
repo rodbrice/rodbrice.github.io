@@ -23,6 +23,14 @@
     oklch(94% 0.03 var(--accent-hue)),
     oklch(26% 0.05 var(--accent-hue))
   );
+  /* "How I work" runs on a dark band in both themes, darker than the page in
+   * the dark theme. Inside it the tokens above take their dark values; the
+   * diff and the test results in its windows take these. */
+  --color-band: light-dark(oklch(19% 0.016 260), oklch(12.5% 0.012 260));
+  --color-band-edge: light-dark(oklch(19% 0.016 260), oklch(31% 0.012 260));
+  --color-diff-add: light-dark(oklch(45% 0.13 150), oklch(78% 0.13 150));
+  --color-diff-del: light-dark(oklch(50% 0.17 25), oklch(74% 0.14 25));
+  --shadow-window: 0 1.5rem 4rem -1.5rem oklch(0% 0 0 / 60%);
   /* Lines and shadows in the opening scene, drawn from the text colour. */
   --color-grid: color-mix(in oklab, var(--color-text) 9%, transparent);
   --color-shadow: color-mix(in oklab, var(--color-text) 22%, transparent);
@@ -72,6 +80,8 @@
   --measure: 68ch;
   --page-width: 72rem;
   --page-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  /* The home page's section index, beside the content from 64rem. */
+  --home-index-width: 13rem;
 
   --focus-ring: 2px solid var(--color-accent);
   --focus-offset: 3px;
@@ -98,11 +108,11 @@
   --duration-tilt: 400ms;
 
   /* Scrolling the home page: the name gains weight and tightens over the first
-   * screen, and "How I work" stays pinned this long while its steps pass
-   * sideways. */
+   * screen, and "How I work" stays pinned this long: about one screen for
+   * each of its four steps. */
   --font-weight-display-scrolled: 900;
   --tracking-display-scrolled: -0.075em;
-  --scroll-approach: 260svh;
+  --scroll-approach: 420svh;
 
   /* A featured card's mini-flow lights one step per stagger, four per cycle. */
   --duration-flow: 4.8s;

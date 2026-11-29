@@ -26,6 +26,15 @@ describe("parseScrollRange", () => {
     });
   });
 
+  it("reads decimal starts and ends", () => {
+    expect(parseScrollRange("contain 52.89 55.39")).toEqual({
+      kind: "contain",
+      start: 52.89,
+      end: 55.39,
+      inset: 0,
+    });
+  });
+
   it("rejects anything malformed", () => {
     for (const value of [
       undefined,

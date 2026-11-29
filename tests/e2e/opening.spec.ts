@@ -109,9 +109,10 @@ test.describe("opening", () => {
     await expect(
       page.getByRole("button", { name: "Pause animation" }),
     ).toBeHidden();
-    await expect(page.getByRole("figure")).toContainText(
-      "Generic shapes, not the real screens.",
-    );
+    // The opening's scene, not the windows of "How I work" further down.
+    await expect(
+      page.getByRole("figure", { name: useTranslations("en")("scene.title") }),
+    ).toContainText("Generic shapes, not the real screens.");
   });
 
   for (const width of [320, 390, 1024, 1440]) {
