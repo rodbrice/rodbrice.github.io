@@ -4,6 +4,7 @@ kind: Backend d’application métier
 summary: Administrer des logements loués exige de garder cohérents les contrats, les relevés de compteurs, les coûts d’énergie et les charges mensuelles. Je développe le MVP d’une application à cet effet, avec un backend ASP.NET Core et PostgreSQL.
 problem: "Contrats, relevés de compteurs, coûts d’énergie et charges mensuelles des logements loués doivent rester cohérents."
 contribution: "Je conçois et développe l’application, du modèle de données à l’API."
+result: "Enregistrements en insertion seule et arrondi des montants garantis par la base de données et les tests ; le MVP n’est pas terminé et n’a pas d’utilisateurs."
 status: mvpInDevelopment
 order: 3
 featured: true

@@ -4,6 +4,7 @@ kind: Application terrain et bureau
 summary: Les chefs d’équipe consignaient le travail quotidien sur papier, puis le bureau le ressaisissait dans des tableurs. J’ai conçu et développé une saisie sur tablette utilisable hors ligne, reliée au contrôle au bureau.
 problem: "Les chefs d’équipe consignaient le travail sur papier ; le bureau le ressaisissait dans des tableurs."
 contribution: "J’ai conçu et développé la saisie sur tablette hors ligne, le backend et l’application de bureau."
+result: "Saisie sur le terrain, contrôle au bureau et documents dans un seul système : plus de 230 pull requests testées, en validation finale par le client."
 status: clientValidation
 order: 1
 featured: true

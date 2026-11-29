@@ -15,7 +15,7 @@ import {
   SKILLS,
   TIMELINE,
 } from "../../data/experience";
-import { PROFILES } from "../../data/profile";
+import { PROFILES, SITE_SOURCE } from "../../data/profile";
 import { DEFAULT_LOCALE, LOCALES, localizePath } from "../../i18n/locales";
 import type { Locale } from "../../i18n/locales";
 import { useTranslations } from "../../i18n/ui";
@@ -199,6 +199,14 @@ const person = {
           </h2>
           <div class="prose">
             <p>{t("about.body")}</p>
+            <p>{t("about.clients")}</p>
+            <p>{t("about.automation")}</p>
+            <p>
+              {t("about.site")}{" "}
+              <a href={SITE_SOURCE} rel="external">
+                {t("about.siteLink")}
+              </a>
+            </p>
             <p>{t("about.availability")}</p>
           </div>
         </section>

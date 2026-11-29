@@ -16,17 +16,17 @@ const settle = (page: Page) =>
       ),
   );
 
-/** The top of an element in the document, from layout offsets. */
+/**
+ * The top of an element in the document, rounded down to a whole pixel. Layout
+ * offsets round to the nearest pixel, so an element at 3036.6 px read as 3037
+ * and scrolling there landed just past the start of its range. Neither element
+ * measured here is transformed itself, so its box gives the exact position.
+ */
 const documentTop = (page: Page, selector: string) =>
   page.evaluate((selector) => {
-    let top = 0;
-    for (
-      let element = document.querySelector<HTMLElement>(selector);
-      element;
-      element = element.offsetParent as HTMLElement | null
-    )
-      top += element.offsetTop;
-    return top;
+    const element = document.querySelector(selector);
+    if (!element) throw new Error(`No ${selector}`);
+    return Math.floor(element.getBoundingClientRect().top + scrollY);
   }, selector);
 
 /** Scrolls to a fraction, from 0 to 1, of the time "How I work" is pinned. */

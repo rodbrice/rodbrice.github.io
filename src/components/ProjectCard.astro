@@ -40,6 +40,12 @@ const statusParts = [
     <dd>{project.problem}</dd>
     <dt>{t("project.contribution")}</dt>
     <dd>{project.contribution}</dd>
+    {project.result !== undefined && (
+      <>
+        <dt>{t("project.result")}</dt>
+        <dd>{project.result}</dd>
+      </>
+    )}
   </dl>
   <StatusMarker status={project.status} label={t("project.status")}>
     {statusParts.map((part, index) => (
@@ -86,7 +92,7 @@ const statusParts = [
 <style>
   .card {
     position: relative;
-    /* A column whose problem and contribution take the spare height, so the
+    /* A column whose problem, contribution and result take the spare height, so the
      * actions of cards side by side line up. */
     display: flex;
     flex-direction: column;

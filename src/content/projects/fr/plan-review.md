@@ -4,6 +4,7 @@ kind: Outil Python en ligne de commande
 summary: Un changement d’infrastructure risqué peut passer inaperçu dans un long plan Terraform. plan-review est un outil en ligne de commande Python, à un stade initial, qui lit un plan enregistré et signale ce que ce changement détruit, remplace ou ouvre.
 problem: "Un changement d’infrastructure risqué peut passer inaperçu dans un long plan Terraform."
 contribution: "J’ai choisi le périmètre, défini les règles et vérifié chaque jalon sur de vraies sorties Terraform."
+result: "Un outil en ligne de commande fonctionnel, avec cinq règles et trois formats de rapport, testé en CI sur de vrais plans Terraform ; pas encore de version."
 status: earlyDevelopment
 order: 4
 featured: true

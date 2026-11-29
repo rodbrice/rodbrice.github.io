@@ -4,6 +4,7 @@ kind: Field and office workflow application
 summary: Field teams recorded daily work on paper, and office staff re-entered it into spreadsheets. I designed and built offline-capable tablet and connected office workflows to link field capture with office review.
 problem: "Field teams recorded daily work on paper; office staff re-entered it into spreadsheets."
 contribution: "I designed and built the offline-capable tablet workflow, the backend and the office application."
+result: "Field capture, office review and documents in one system: 230+ tested pull requests, now in final validation with the client."
 status: clientValidation
 order: 1
 featured: true

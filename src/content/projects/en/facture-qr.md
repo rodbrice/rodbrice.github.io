@@ -4,6 +4,7 @@ kind: QR-bill invoicing core
 summary: Swiss QR-bills must follow strict rules for addresses, references and IBANs. I built a local .NET invoicing tool in small, verified steps — QR-bill library, PostgreSQL storage, HTTP API, React front end in French, Docker Compose demo — and released v0.1.0 with each step's checks published.
 problem: "Swiss QR-bills must follow strict rules for addresses, references and IBANs."
 contribution: "I set the scope, made the design decisions and checked each step against the standard."
+result: "Invoices issued as A4 PDFs with a QR-bill checked against the standard, and a published validation record for every step."
 status: firstRelease
 order: 2
 featured: true

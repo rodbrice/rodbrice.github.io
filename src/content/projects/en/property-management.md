@@ -4,6 +4,7 @@ kind: Business application backend
 summary: Administering rented units means keeping contracts, meter readings, energy costs and monthly charges consistent. I am building the MVP of an application for this, with an ASP.NET Core backend and PostgreSQL.
 problem: "Contracts, meter readings, energy costs and monthly charges for rented units must stay consistent."
 contribution: "I am designing and building the application, from the data model to the API."
+result: "Insert-only records and money rounding are enforced by the database and the tests; the MVP is not finished and has no users yet."
 status: mvpInDevelopment
 order: 3
 featured: true

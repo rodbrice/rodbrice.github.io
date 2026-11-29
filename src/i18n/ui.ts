@@ -51,6 +51,7 @@ const en = {
   "project.media": "Screenshots",
   "project.problem": "Problem",
   "project.contribution": "My contribution",
+  "project.result": "Result",
   "project.status": "Current status",
   "project.readCase": "Read case study",
   "project.viewSource": "View source",
@@ -71,6 +72,13 @@ const en = {
   "about.title": "About",
   "about.body":
     "Software developer based in Switzerland, working professionally as a freelancer since 2023. I build backend and full-stack applications in C#/.NET, React and TypeScript, with a particular interest in software architecture, automation, testing and business software. I use AI tools to move faster without giving up control: I design the architecture, review every change and only ship what is tested.",
+  "about.clients":
+    "I work directly with the people who will use the software: I clarify their rules through questions and written answers, record each decision, have prototypes validated before building, and turn each change request into a plan of small, tested deliveries. As a freelancer since 2023, I work autonomously, from the first questions to delivery.",
+  "about.automation":
+    "I automate what is repetitive or easy to get wrong: PDF and Excel documents generated from validated reports, continuous integration that stops a change when a test fails, and plan-review, a tool that flags risky infrastructure changes before they are applied.",
+  "about.site":
+    "This site shows how I build for the modern web: Astro and TypeScript, scroll-driven CSS animations without a client-side framework, accessibility tests in both themes and a performance budget checked on every change.",
+  "about.siteLink": "Source code of this site",
   "about.availability":
     "I am open to software developer positions in Switzerland and to freelance projects.",
   "approach.title": "How I work",
@@ -155,6 +163,7 @@ const pt: Dictionary = {
   "project.media": "Capturas de tela",
   "project.problem": "Problema",
   "project.contribution": "Minha contribuição",
+  "project.result": "Resultado",
   "project.status": "Estado atual",
   "project.readCase": "Ler o estudo de caso",
   "project.viewSource": "Ver o código-fonte",
@@ -175,6 +184,13 @@ const pt: Dictionary = {
   "about.title": "Sobre",
   "about.body":
     "Desenvolvedor de software baseado na Suíça, com experiência profissional como freelancer desde 2023. Desenvolvo aplicações backend e full stack em C#/.NET, React e TypeScript, com interesse particular em arquitetura de software, automação, testes e sistemas de negócio. Uso ferramentas de IA para ganhar velocidade, sem abrir mão do controle: eu defino a arquitetura, reviso cada mudança e só entrego o que está testado.",
+  "about.clients":
+    "Trabalho diretamente com quem vai usar o software: esclareço as regras com perguntas e respostas por escrito, registro cada decisão, valido protótipos antes de desenvolver e transformo cada pedido de mudança num plano de entregas pequenas e testadas. Como freelancer desde 2023, trabalho de forma autônoma, das primeiras perguntas à entrega.",
+  "about.automation":
+    "Automatizo o que é repetitivo ou fácil de errar: documentos PDF e Excel gerados a partir de relatórios validados, integração contínua que barra uma mudança quando um teste falha, e o plan-review, uma ferramenta que aponta mudanças de infraestrutura arriscadas antes de serem aplicadas.",
+  "about.site":
+    "Este site mostra como desenvolvo para a web moderna: Astro e TypeScript, animações em CSS guiadas pela rolagem, sem framework no navegador, testes de acessibilidade nos dois temas e um orçamento de desempenho verificado a cada mudança.",
+  "about.siteLink": "Código-fonte deste site",
   "about.availability":
     "Estou aberto a vagas de desenvolvedor de software na Suíça e a projetos freelance.",
   "approach.title": "Como eu trabalho",
@@ -255,6 +271,7 @@ const fr: Dictionary = {
   "project.media": "Captures d’écran",
   "project.problem": "Problème",
   "project.contribution": "Ma contribution",
+  "project.result": "Résultat",
   "project.status": "État actuel",
   "project.readCase": "Lire l’étude de cas",
   "project.viewSource": "Voir le code source",
@@ -275,6 +292,13 @@ const fr: Dictionary = {
   "about.title": "À propos",
   "about.body":
     "Développeur logiciel basé en Suisse, avec une expérience professionnelle freelance depuis 2023. Je conçois des applications backend et full stack en C#/.NET, React et TypeScript, avec un intérêt particulier pour l’architecture logicielle, l’automatisation, les tests et les systèmes métier. J’utilise des outils d’IA pour aller plus vite, sans perdre le contrôle\u00a0: je conçois l’architecture, je relis chaque changement et je ne livre que ce qui est testé.",
+  "about.clients":
+    "Je travaille directement avec les personnes qui utiliseront le logiciel\u00a0: je clarifie leurs règles par des questions et des réponses écrites, je consigne chaque décision, je fais valider des prototypes avant de développer et je transforme chaque demande de modification en un plan de petites livraisons testées. Freelance depuis 2023, je travaille de façon autonome, des premières questions à la livraison.",
+  "about.automation":
+    "J’automatise ce qui est répétitif ou source d’erreurs\u00a0: des documents PDF et Excel générés à partir des rapports validés, une intégration continue qui bloque un changement dès qu’un test échoue, et plan-review, un outil qui signale les changements d’infrastructure risqués avant leur application.",
+  "about.site":
+    "Ce site montre ma façon de développer pour le web moderne\u00a0: Astro et TypeScript, des animations CSS pilotées par le défilement sans framework côté client, des tests d’accessibilité dans les deux thèmes et un budget de performance vérifié à chaque changement.",
+  "about.siteLink": "Code source de ce site",
   "about.availability":
     "Je suis ouvert à un poste de développeur logiciel en Suisse ainsi qu’à des missions freelance.",
   "approach.title": "Ma façon de travailler",

@@ -4,6 +4,7 @@ kind: Backend de aplicação de negócio
 summary: Administrar unidades alugadas exige manter coerentes os contratos, as leituras de medidores, os custos de energia e as cobranças mensais. Estou desenvolvendo o MVP de uma aplicação para isso, com backend em ASP.NET Core e PostgreSQL.
 problem: "Contratos, leituras de medidores, custos de energia e cobranças mensais de unidades alugadas precisam ser coerentes."
 contribution: "Estou projetando e desenvolvendo a aplicação, do modelo de dados à API."
+result: "Registros só de inserção e arredondamento de valores garantidos pelo banco de dados e pelos testes; o MVP não está pronto e ainda não tem usuários."
 status: mvpInDevelopment
 order: 3
 featured: true
