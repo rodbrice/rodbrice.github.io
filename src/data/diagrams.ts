@@ -3,8 +3,8 @@ import type { UiKey } from "../i18n/ui.ts";
 /** The approved figure of a case study. */
 export interface ProjectFigure {
   /**
-   * `flow`: an HTML step list beside a CSS 3D scene, both in
-   *   `src/components/FlowDiagram.astro`.
+   * `flow`: an HTML step list, each step beside a window with a CSS 3D
+   *   scene, all in `src/components/FlowDiagram.astro`.
    * `architecture`: an SVG in `src/components/Diagram.astro`.
    */
   kind: "flow" | "architecture";
