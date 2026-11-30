@@ -113,6 +113,8 @@
   --font-weight-display-scrolled: 900;
   --tracking-display-scrolled: -0.075em;
   --scroll-approach: 420svh;
+  /* The field operations flow is pinned the same way, for its five steps. */
+  --scroll-flow: 500svh;
 
   /* A featured card's mini-flow lights one step per stagger, four per cycle. */
   --duration-flow: 4.8s;

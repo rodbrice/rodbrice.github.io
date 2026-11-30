@@ -1,164 +1,374 @@
 ---
 import { flowLabels } from "../data/diagram-labels";
 import type { Locale } from "../i18n/locales";
+import ScrollFallback from "./ScrollFallback.astro";
 
 interface Props {
   locale: Locale;
-  /** Accessible name of the step list. */
+  /** The figure's title: the step list's accessible name and the caption's. */
   label: string;
+  /** The caption's opening words, such as "Figure 1.". */
+  number: string;
+  /** What the figure is, at the end of the caption. */
+  note: string;
 }
 
 /*
- * The field-to-office flow of the field operations case: the step list is the
- * figure's content, and beside it a small CSS 3D scene, hidden from assistive
- * technology, shows the same five steps with generic shapes, never a real
- * screen. Where the browser drives animations by scrolling, the figure stays
- * pinned while a report moves from station to station; elsewhere, and with
- * reduced motion, the whole flow is drawn at once and stays still.
+ * The field-to-office flow of the field operations case, laid out like "How I
+ * work" on the home page: a dark band from edge to edge, a pipeline of the
+ * five steps at the top, and each step's text beside a window. The step list
+ * is the figure's content; each window holds a small CSS 3D scene, hidden from
+ * assistive technology, that shows the step's moment with generic shapes,
+ * never a real screen: the report on the tablet, on its way to the office,
+ * waiting for review, checked, then made into documents.
+ *
+ * On a wide, tall enough screen the band is pinned while the steps take turns,
+ * one fifth of the pinned range each, and each window plays its moment. Ranges
+ * are written twice: in the stylesheet, and in data-scroll for motion.ts where
+ * the browser cannot drive animations by scroll. Elsewhere the steps are a
+ * list that lights the pipeline as each one comes into view; with reduced
+ * motion every window shows its moment and nothing moves.
  */
-const { locale, label } = Astro.props;
+const { locale, label, number, note } = Astro.props;
 const f = flowLabels[locale];
 /** The first two steps happen in the field, the others in the office. */
 const FIELD_STEPS = 2;
+const steps = [
+  ...f.steps.map(({ title, detail }) => ({ title, detail, formats: [] })),
+  { title: f.outputs, detail: "", formats: f.formats },
+].map((step, index) => ({
+  ...step,
+  place: index < FIELD_STEPS ? f.field : f.office,
+}));
+
+/** A step's fifth of the pinned range, in % of it. */
+const fifth = (step: number) =>
+  `contain ${String(step * 20)} ${String(step * 20 + 20)}`;
+const source = ".field-flow";
+/** The attributes of an element that moves over step `step`'s fifth. */
+const timed = (step: number) => ({
+  "data-scroll": fifth(step),
+  "data-scroll-source": source,
+});
+const pad = (index: number) => String(index + 1).padStart(2, "0");
+
+/*
+ * The stations' centres on the floor, in % of its side, in step order. The
+ * report rides on a layer the size of the floor, starting at the first
+ * centre; OFFSETS is how far that layer moves to reach each station.
+ */
+const STATIONS = [
+  [14, 24],
+  [32, 46],
+  [58, 56],
+  [70, 76],
+  [86, 88],
+] as const;
+const OFFSETS = STATIONS.map(
+  ([x, y]) => `${String(x - 14)}% ${String(y - 24)}%`,
+);
+/** Before, at or after a step, from the point of view of step `step`. */
+const stateOf = (index: number, step: number) =>
+  index < step ? "passed" : index === step ? "current" : "queued";
 ---
 
-<div class="field-flow" data-reveal>
-  <figure id="diagram">
-    <ol class="steps" aria-label={label}>
-      {f.steps.map(({ title, detail }, index) => (
-        <li class="step">
-          <span class="place">{index < FIELD_STEPS ? f.field : f.office}</span>
-          <strong>{title}</strong>
-          <span class="detail">{detail}</span>
-        </li>
-      ))}
-      <li class="step">
-        <span class="place">{f.office}</span>
-        <strong>{f.outputs}</strong>
-        <ul class="formats">
-          {f.formats.map((format) => (
-            <li>{format}</li>
-          ))}
-        </ul>
-      </li>
-    </ol>
+<div class="field-flow">
+  <div class="band">
+    <figure id="diagram" class="stage">
+      <figcaption data-reveal>
+        <strong class="figure-number">{number}</strong>{" "}
+        <span class="caption-title">
+          {label}
+          <span class="visually-hidden">.</span>
+        </span>{" "}
+        <span class="caption-note">{note}</span>
+      </figcaption>
 
-    <div class="scene" aria-hidden="true">
-      <div class="floor">
-        <span class="zone field">
-          <span class="zone-label">{f.field}</span>
+      <div class="pipeline" aria-hidden="true">
+        <span class="rail">
+          <span data-scroll="contain 0 100" data-scroll-source={source}></span>
         </span>
-        <span class="zone office">
-          <span class="zone-label">{f.office}</span>
-        </span>
-        <i class="route"></i>
-        <i class="route"></i>
-        <i class="route"></i>
-        <i class="route"></i>
-        <div class="station">
-          <span class="pad"></span>
-          <div class="lift">
-            <div class="tablet">
-              <div class="screen">
-                <i></i>
-                <i></i>
-                <i></i>
-                <i class="signature"></i>
+        <ol>
+          {steps.map(({ title }, index) => (
+            <li>
+              <span class="node" {...timed(index)} />
+              <span class="node-number">{pad(index)}</span>
+              <span class="node-label">{title.split(" ")[0]}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <ol class="steps" aria-label={label}>
+        {steps.map(({ title, detail, formats, place }, k) => (
+          <li class="step" {...timed(k)}>
+            <div class="step-text" {...timed(k)}>
+              <p class="step-label">{place}</p>
+              <strong>{title}</strong>
+              {detail && <p class="step-body">{detail}</p>}
+              {formats.length > 0 && (
+                <ul class="step-body formats">
+                  {formats.map((format) => (
+                    <li>{format}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div class="window" aria-hidden="true" {...timed(k)}>
+              <p class="bar">
+                <span class="tab">{title.toLowerCase()}</span>
+                <span class="source">{place.toLowerCase()}</span>
+              </p>
+              <div class="scene">
+                <div class="floor">
+                  <span class="zone field">
+                    <span class="zone-label">{f.field}</span>
+                  </span>
+                  <span class="zone office">
+                    <span class="zone-label">{f.office}</span>
+                  </span>
+                  {[0, 1, 2, 3].map((route) => {
+                    const state = stateOf(route + 1, k);
+                    return (
+                      <i
+                        class:list={["route", state]}
+                        {...(state === "current" ? timed(k) : {})}
+                      />
+                    );
+                  })}
+                  {STATIONS.map((_, index) => {
+                    const state = stateOf(index, k);
+                    const moving = state === "current" ? timed(k) : {};
+                    return (
+                      <div class:list={["station", state]}>
+                        <span class="pad" {...moving} />
+                        <div class="lift" {...moving}>
+                          {index === 0 && (
+                            <div class="tablet">
+                              <div class="screen">
+                                <i />
+                                <i />
+                                <i />
+                                <i class="signature" />
+                              </div>
+                            </div>
+                          )}
+                          {index === 1 && (
+                            <div class="server">
+                              <i />
+                              <i />
+                              <i />
+                            </div>
+                          )}
+                          {index === 2 && (
+                            <div class="queue">
+                              <b />
+                              <i />
+                              <i />
+                              <i />
+                            </div>
+                          )}
+                          {index === 3 && (
+                            <div class="check">
+                              <i />
+                            </div>
+                          )}
+                          {index === 4 && (
+                            <div class="documents">
+                              {["PDF", "XLS", ""].map((name) => (
+                                <span
+                                  class:list={["sheet", { blocks: !name }]}
+                                  {...(k === 4 ? timed(k) : {})}
+                                >
+                                  {name || (
+                                    <>
+                                      <i />
+                                      <i />
+                                      <i />
+                                    </>
+                                  )}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <span
+                          class="badge"
+                          data-number={String(index + 1)}
+                          {...moving}
+                        />
+                      </div>
+                    );
+                  })}
+                  <div
+                    class="carrier"
+                    style={`--from: ${OFFSETS[Math.max(0, k - 1)] ?? ""}; --to: ${OFFSETS[k] ?? ""}`}
+                    {...(k > 0 ? timed(k) : {})}
+                  >
+                    <div
+                      class="report"
+                      {...(k === 0 || k === 4 ? timed(k) : {})}
+                    >
+                      <i />
+                      <i />
+                      <i />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-          <span class="badge">1</span>
-        </div>
-        <div class="station">
-          <span class="pad"></span>
-          <div class="lift">
-            <div class="server">
-              <i></i>
-              <i></i>
-              <i></i>
-            </div>
-          </div>
-          <span class="badge">2</span>
-        </div>
-        <div class="station">
-          <span class="pad"></span>
-          <div class="lift">
-            <div class="window">
-              <b></b>
-              <i></i>
-              <i></i>
-              <i></i>
-            </div>
-          </div>
-          <span class="badge">3</span>
-        </div>
-        <div class="station">
-          <span class="pad"></span>
-          <div class="lift">
-            <div class="check">
-              <i></i>
-            </div>
-          </div>
-          <span class="badge">4</span>
-        </div>
-        <div class="station">
-          <span class="pad"></span>
-          <div class="lift">
-            <div class="documents">
-              <span class="sheet">PDF</span>
-              <span class="sheet">XLS</span>
-              <span class="sheet blocks">
-                <i></i>
-                <i></i>
-                <i></i>
-              </span>
-            </div>
-          </div>
-          <span class="badge">5</span>
-        </div>
-        <div class="carrier">
-          <div class="report">
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <figcaption>
-      <slot />
-    </figcaption>
-  </figure>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  </div>
 </div>
 
+<ScrollFallback />
+
 <style>
-  /* ---------- the figure, drawn at once ---------- */
+  .field-flow {
+    /* The band's left edge moves from the article's column to the viewport's:
+     * the page's margin, plus the section index and its gap from 64rem (the
+     * columns of .case-layout). */
+    --content-left: calc(
+      (100vw - min(100vw - 2 * var(--page-gutter), var(--page-width))) / 2
+    );
 
-  figure {
-    display: grid;
-    gap: var(--space-4) var(--space-8);
-    align-items: center;
-    min-inline-size: 0;
-
-    @media (width >= 48rem) {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    @media (width >= 64rem) {
+      --content-left: calc(
+        (100vw - min(100vw - 2 * var(--page-gutter), var(--page-width))) / 2 +
+          12rem + var(--space-8)
+      );
     }
+  }
+
+  /* The band paints over the sticky section index beside it. */
+  .band {
+    position: relative;
+    inline-size: 100vw;
+    margin-inline-start: calc(-1 * var(--content-left));
+    padding-block: var(--space-16) var(--space-24);
+    border-block: 1px solid var(--color-band-edge);
+    background: var(--color-band);
+  }
+
+  /* Inside the band every token takes its dark value. */
+  .stage {
+    display: grid;
+    gap: var(--space-8);
+    inline-size: min(100vw - 2 * var(--page-gutter), var(--page-width));
+    margin-inline: auto;
+    color-scheme: dark;
+    background: inherit;
+    color: var(--color-text);
   }
 
   figcaption {
+    display: grid;
+    gap: var(--space-2);
+    max-inline-size: 24rem;
     color: var(--color-text-muted);
     font-size: var(--text-sm);
+  }
 
-    @media (width >= 48rem) {
-      grid-column: 1 / -1;
+  .figure-number {
+    color: var(--color-accent);
+    font-family: var(--font-technical);
+    font-weight: var(--font-weight-normal);
+    text-transform: lowercase;
+  }
+
+  .caption-title {
+    color: var(--color-text);
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+  }
+
+  /* The pipeline: five nodes on a rail, queued, running, then passed. */
+  .pipeline {
+    position: relative;
+    align-self: center;
+    background: inherit;
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: var(--text-xs);
+
+    & ol {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 0;
+      list-style: none;
+    }
+
+    & li {
+      display: grid;
+      position: relative;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2);
+      min-inline-size: 0;
+    }
+
+    & li:nth-child(1) {
+      --k: 0;
+    }
+
+    & li:nth-child(2) {
+      --k: 1;
+    }
+
+    & li:nth-child(3) {
+      --k: 2;
+    }
+
+    & li:nth-child(4) {
+      --k: 3;
+    }
+
+    & li:nth-child(5) {
+      --k: 4;
     }
   }
 
+  .node {
+    grid-column: 1 / -1;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+  }
+
+  .node-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+
+  .rail {
+    position: absolute;
+    inset-inline: 0.4rem 0;
+    inset-block-start: calc(0.4375rem - 1px);
+    block-size: 2px;
+    background: var(--color-border);
+
+    & > span {
+      display: block;
+      block-size: 100%;
+      background: var(--color-accent);
+      transform-origin: left;
+    }
+  }
+
+  /* A step: its text, then its window. */
   .steps {
     display: grid;
-    gap: var(--space-1);
-    margin: 0;
+    gap: var(--space-16);
     padding: 0;
     list-style: none;
     counter-reset: step;
@@ -166,45 +376,109 @@ const FIELD_STEPS = 2;
 
   .step {
     display: grid;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-4);
-    border-inline-start: 2px solid var(--color-accent);
+    align-items: center;
+    gap: var(--space-6);
     counter-increment: step;
-  }
+    /* The steps sit below the fold: the browser skips their layout and paint
+     * until they come near. Not on the band, whose paint containment would
+     * clip it. */
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 40rem;
 
-  .place {
-    color: var(--color-text-muted);
-    font-family: var(--font-technical);
-    font-size: var(--text-xs);
+    &:nth-child(1) {
+      --k: 0;
+    }
 
-    &::before {
-      content: counter(step) " · " / "";
+    &:nth-child(2) {
+      --k: 1;
+    }
+
+    &:nth-child(3) {
+      --k: 2;
+    }
+
+    &:nth-child(4) {
+      --k: 3;
+    }
+
+    &:nth-child(5) {
+      --k: 4;
     }
   }
 
-  strong {
-    font-weight: var(--font-weight-medium);
-    line-height: var(--leading-tight);
+  .step-text {
+    display: grid;
+    align-content: center;
+    gap: var(--space-3);
+    min-inline-size: 0;
+
+    & strong {
+      font-size: var(--text-3xl);
+      font-weight: var(--font-weight-bold);
+      letter-spacing: var(--tracking-tight);
+      line-height: var(--leading-tight);
+    }
   }
 
-  .detail,
-  .formats {
-    color: var(--color-text-muted);
+  /* The step's number comes from the counter, so the list reads as words. */
+  .step-label {
+    color: var(--color-accent);
+    font-family: var(--font-technical);
     font-size: var(--text-sm);
+    text-transform: lowercase;
+
+    &::before {
+      content: counter(step, decimal-leading-zero) " / 05 · " / "";
+    }
+  }
+
+  .step-body {
+    max-inline-size: 36ch;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
   }
 
   .formats {
     display: flex;
     flex-wrap: wrap;
-    margin: 0;
     padding: 0;
     list-style: none;
-    font-family: var(--font-technical);
 
     & > li:not(:last-child)::after {
       content: " · ";
       white-space: pre;
     }
+  }
+
+  .window {
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
+    overflow: clip;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-window);
+  }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: var(--text-xs);
+  }
+
+  .tab {
+    color: var(--color-text);
+  }
+
+  .source {
+    text-align: end;
   }
 
   /* ---------- the scene ---------- */
@@ -215,32 +489,33 @@ const FIELD_STEPS = 2;
     container-type: inline-size;
     overflow: clip;
     perspective: 1500px;
-
-    @media (width < 48rem) {
-      order: -1;
-    }
   }
 
-  /* The ground, seen from above. */
+  /* The ground, seen from above. --u is the scene's unit: a 24th of the
+   * floor's side, so every object grows with the window. */
   .floor {
+    --side: min(70cqi, 30rem);
+    --u: calc(var(--side) / 24);
+
     position: relative;
-    inline-size: min(68cqi, 24rem);
+    inline-size: var(--side);
     aspect-ratio: 1;
     /* The turned floor is shorter than its square box. */
-    margin-block: -4cqi 0;
+    margin-block: calc(-0.08 * var(--side)) calc(-0.1 * var(--side));
     border: 1px solid var(--color-border);
     background:
       repeating-linear-gradient(
         0deg,
-        transparent 0 19px,
-        var(--color-grid) 19px 20px
+        transparent 0 calc(5 * var(--u) - 1px),
+        var(--color-grid) calc(5 * var(--u) - 1px) calc(5 * var(--u))
       ),
       repeating-linear-gradient(
         90deg,
-        transparent 0 19px,
-        var(--color-grid) 19px 20px
+        transparent 0 calc(5 * var(--u) - 1px),
+        var(--color-grid) calc(5 * var(--u) - 1px) calc(5 * var(--u))
       ),
       var(--color-surface);
+    font-size: var(--u);
     transform: rotateX(56deg) rotateZ(-38deg);
     transform-style: preserve-3d;
   }
@@ -262,25 +537,23 @@ const FIELD_STEPS = 2;
   /* Along the zone's far edge, where no station stands. */
   .zone-label {
     position: absolute;
-    inset-block-start: 0.2rem;
+    inset-block-start: 0.35em;
     color: var(--color-text-muted);
     font-family: var(--font-technical);
-    font-size: var(--text-scene);
+    font-size: max(var(--text-scene), 0.6em);
     white-space: nowrap;
 
     .field > & {
-      inset-inline-start: 0.35rem;
+      inset-inline-start: 0.6em;
     }
 
     .office > & {
-      inset-inline-end: 0.35rem;
+      inset-inline-end: 0.6em;
     }
   }
 
-  /* The stations' centres on the floor, in percent of its side, in step
-   * order: (14, 24), (32, 46), (58, 56), (70, 76) and (86, 88). The floor is turned so that
-   * they read from left to right. Each route starts at one centre and
-   * reaches the next. */
+  /* Each route starts at one station's centre and reaches the next (see
+   * STATIONS). Ahead of the report it is a dashed, muted line. */
   .route {
     position: absolute;
     border-block-start: 2px dashed var(--color-accent);
@@ -313,6 +586,15 @@ const FIELD_STEPS = 2;
       inline-size: 20%;
       rotate: 36.87deg;
     }
+
+    &.passed,
+    &.current {
+      border-block-start-style: solid;
+    }
+
+    &.queued {
+      border-color: var(--color-border);
+    }
   }
 
   /* A station: a pad on the floor, its object above it, and its step number
@@ -325,36 +607,26 @@ const FIELD_STEPS = 2;
     transform-style: preserve-3d;
 
     &:nth-of-type(1) {
-      --step: 0;
-
       inset-block-start: 24%;
       inset-inline-start: 14%;
     }
 
     &:nth-of-type(2) {
-      --step: 1;
-
       inset-block-start: 46%;
       inset-inline-start: 32%;
     }
 
     &:nth-of-type(3) {
-      --step: 2;
-
       inset-block-start: 56%;
       inset-inline-start: 58%;
     }
 
     &:nth-of-type(4) {
-      --step: 3;
-
       inset-block-start: 76%;
       inset-inline-start: 70%;
     }
 
     &:nth-of-type(5) {
-      --step: 4;
-
       inset-block-start: 88%;
       inset-inline-start: 86%;
     }
@@ -366,12 +638,26 @@ const FIELD_STEPS = 2;
     border: 1.5px solid var(--color-accent);
     border-radius: var(--radius-sm);
     background: var(--color-accent-soft);
+
+    .queued > & {
+      border-color: var(--color-border);
+      background: transparent;
+    }
+
+    .current > & {
+      box-shadow: 0 0 0 0.45em
+        color-mix(in oklab, var(--color-accent) 22%, transparent);
+    }
   }
 
   .lift {
     position: absolute;
     inset: 12%;
     transform-style: preserve-3d;
+
+    .current > & {
+      transform: translateZ(0.9em);
+    }
   }
 
   /* At the pad's front corner, the one nearest the viewer. */
@@ -381,17 +667,27 @@ const FIELD_STEPS = 2;
     inset-inline-start: -14%;
     display: grid;
     place-items: center;
-    inline-size: 1.15rem;
+    inline-size: max(1.15rem, 1.3em);
     aspect-ratio: 1;
     border: 1px solid var(--color-accent);
     border-radius: var(--radius-full);
     background: var(--color-accent-soft);
     color: var(--color-text);
     font-family: var(--font-technical);
-    font-size: var(--text-scene-label);
+    font-size: max(var(--text-scene-label), 0.7em);
     font-weight: var(--font-weight-medium);
-    transform: translateZ(0.1rem) rotateZ(38deg) rotateX(-56deg);
+    transform: translateZ(0.1em) rotateZ(38deg) rotateX(-56deg);
     transform-origin: 0 100%;
+
+    &::before {
+      content: attr(data-number);
+    }
+
+    .queued > & {
+      border-color: var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-text-muted);
+    }
   }
 
   .tablet {
@@ -400,8 +696,8 @@ const FIELD_STEPS = 2;
     padding: 9%;
     border-radius: var(--radius-sm);
     background: var(--color-text);
-    box-shadow: 0.2rem 0.2rem 0 var(--color-shadow);
-    transform: translateZ(0.3rem);
+    box-shadow: 0.2em 0.2em 0 var(--color-shadow);
+    transform: translateZ(0.3em);
   }
 
   .screen {
@@ -415,7 +711,7 @@ const FIELD_STEPS = 2;
 
     & i {
       display: block;
-      block-size: 0.18rem;
+      block-size: 0.18em;
       border-radius: 1px;
       background: var(--color-border);
     }
@@ -429,7 +725,7 @@ const FIELD_STEPS = 2;
     }
 
     & .signature {
-      block-size: 0.4rem;
+      block-size: 0.4em;
       inline-size: 55%;
       border-block-end: 1.5px solid var(--color-accent);
       border-radius: 0 0 60% 40%;
@@ -452,22 +748,22 @@ const FIELD_STEPS = 2;
     }
 
     & i:nth-child(1) {
-      transform: translateZ(0.35rem);
+      transform: translateZ(0.35em);
     }
 
     & i:nth-child(2) {
-      transform: translateZ(0.95rem);
+      transform: translateZ(0.95em);
     }
 
     & i:nth-child(3) {
       border-color: var(--color-accent);
       background: var(--color-accent-soft);
-      transform: translateZ(1.55rem);
+      transform: translateZ(1.55em);
     }
   }
 
   /* Standing panels: the review queue's window and the validation mark. */
-  .window,
+  .queue,
   .check {
     position: absolute;
     inset-inline: -14%;
@@ -476,12 +772,12 @@ const FIELD_STEPS = 2;
     border: 1.5px solid var(--color-text);
     border-radius: var(--radius-sm);
     background: var(--color-surface);
-    box-shadow: 0 0.25rem 0 var(--color-shadow);
+    box-shadow: 0 0.25em 0 var(--color-shadow);
     transform: rotateX(-90deg);
     transform-origin: 50% 100%;
   }
 
-  .window {
+  .queue {
     display: grid;
     align-content: start;
     gap: 9%;
@@ -489,14 +785,14 @@ const FIELD_STEPS = 2;
 
     & b {
       inline-size: 45%;
-      block-size: 0.22rem;
+      block-size: 0.22em;
       border-radius: 1px;
       background: var(--color-text);
     }
 
     & i {
       display: block;
-      block-size: 0.2rem;
+      block-size: 0.2em;
       border-radius: 1px;
       background: var(--color-border);
     }
@@ -525,12 +821,15 @@ const FIELD_STEPS = 2;
     }
   }
 
+  /* Larger than the pad, so the documents carry the last step. */
   .documents {
     position: absolute;
-    inset: 0;
+    inset: -20%;
     transform-style: preserve-3d;
   }
 
+  /* The documents stand only once the report reaches them, in the last
+   * step's window. */
   .sheet {
     position: absolute;
     inset-block-end: 50%;
@@ -538,14 +837,19 @@ const FIELD_STEPS = 2;
     place-items: end start;
     inline-size: 58%;
     aspect-ratio: 0.72;
-    padding: 0.15rem 0.2rem;
+    padding: 0.15em 0.2em;
     border: 1.5px solid var(--color-text);
     background: var(--color-surface);
     color: var(--color-text);
     font-family: var(--font-technical);
-    font-size: var(--text-scene);
+    font-size: max(var(--text-scene), 0.6em);
     font-weight: var(--font-weight-medium);
     transform-origin: 50% 100%;
+    scale: 0;
+
+    .current & {
+      scale: 1;
+    }
 
     &:nth-child(1) {
       inset-inline-start: -18%;
@@ -554,7 +858,7 @@ const FIELD_STEPS = 2;
         var(--color-accent-soft) 0 22%,
         var(--color-surface) 22%
       );
-      transform: rotateX(-90deg) translateZ(0.5rem);
+      transform: rotateX(-90deg) translateZ(0.8em);
     }
 
     &:nth-child(2) {
@@ -568,22 +872,25 @@ const FIELD_STEPS = 2;
       align-content: center;
       gap: 12%;
       place-items: stretch;
-      padding: 0.25rem;
-      transform: rotateX(-90deg) translateZ(-0.5rem);
+      padding: 0.4em;
+      transform: rotateX(-90deg) translateZ(-0.8em);
 
       & i {
         display: block;
-        block-size: 0.22rem;
+        block-size: 0.35em;
         background: var(--color-accent);
       }
     }
   }
 
   /* The report rides on a layer the size of the floor, so the move is a
-   * translate (composited) rather than a change of position. */
+   * translate (composited) rather than a change of position. In each window
+   * it stands at that step's station; in the last, it has become the
+   * documents. */
   .carrier {
     position: absolute;
     inset: 0;
+    translate: var(--to);
     transform-style: preserve-3d;
   }
 
@@ -591,16 +898,22 @@ const FIELD_STEPS = 2;
     position: absolute;
     inset-block-start: 24%;
     inset-inline-start: 14%;
-    display: none;
+    display: grid;
     align-content: center;
     gap: 12%;
-    inline-size: 7%;
+    inline-size: 9%;
     aspect-ratio: 0.72;
-    padding: 1%;
+    padding: 1.2%;
     border: 1px solid var(--color-text);
     background: var(--color-surface);
-    transform: translateZ(2.4rem);
+    /* Above the tallest object, so it shows over each station. */
+    transform: translateZ(5em);
     translate: -50% -50%;
+    scale: 1;
+
+    .step:last-child & {
+      scale: 0;
+    }
 
     & i {
       display: block;
@@ -609,241 +922,588 @@ const FIELD_STEPS = 2;
     }
   }
 
-  /* ---------- pinned and driven by scrolling ----------
-   * Only where the browser drives animations by scroll, motion is welcome and
-   * the screen is tall enough for the whole figure to stay in view. Each step
-   * lights up over its fifth of the scroll and stays lit; the report travels
-   * from the tablet to the documents. */
-  @media (prefers-reduced-motion: no-preference) {
+  /* Phones and short screens: each window plays its moment as it comes into
+   * view, and the pipeline, held at the top of the band, follows the steps. */
+  @media (prefers-reduced-motion: no-preference) and ((width < 64rem) or (height < 36rem)) {
     @supports (animation-timeline: view()) {
-      @media (width >= 48rem) and (height >= 36rem), (height >= 42rem) {
-        .field-flow {
-          block-size: 320svh;
-          view-timeline-name: --field-flow;
-          view-timeline-axis: block;
+      .field-flow {
+        timeline-scope: --flow-1, --flow-2, --flow-3, --flow-4, --flow-5;
+        view-timeline-name: --field-flow;
+        view-timeline-axis: block;
+      }
+
+      .step:nth-child(1) {
+        view-timeline-name: --flow-1;
+      }
+
+      .step:nth-child(2) {
+        view-timeline-name: --flow-2;
+      }
+
+      .step:nth-child(3) {
+        view-timeline-name: --flow-3;
+      }
+
+      .step:nth-child(4) {
+        view-timeline-name: --flow-4;
+      }
+
+      .step:nth-child(5) {
+        view-timeline-name: --flow-5;
+      }
+
+      .window {
+        view-timeline-name: --flow-window;
+      }
+
+      .pipeline {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        margin-block: calc(-1 * var(--space-4));
+        padding-block: var(--space-4);
+      }
+
+      .node,
+      .rail > span,
+      .window [data-scroll] {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+      }
+
+      .node {
+        animation-name: flow-node;
+        animation-range: entry 60% exit 40%;
+      }
+
+      .pipeline li:nth-child(1) .node {
+        animation-timeline: --flow-1;
+      }
+
+      .pipeline li:nth-child(2) .node {
+        animation-timeline: --flow-2;
+      }
+
+      .pipeline li:nth-child(3) .node {
+        animation-timeline: --flow-3;
+      }
+
+      .pipeline li:nth-child(4) .node {
+        animation-timeline: --flow-4;
+      }
+
+      .pipeline li:nth-child(5) .node {
+        animation-timeline: --flow-5;
+      }
+
+      .rail > span {
+        animation-name: flow-rail;
+        animation-timeline: --field-flow;
+        animation-range: contain 0% contain 100%;
+      }
+
+      .window [data-scroll] {
+        animation-timeline: --flow-window;
+        animation-range: entry 100% cover 50%;
+      }
+
+      .carrier[data-scroll] {
+        animation-name: flow-carry;
+      }
+
+      .route[data-scroll] {
+        animation-name: flow-route;
+      }
+
+      .pad[data-scroll] {
+        animation-name: flow-pad;
+      }
+
+      .badge[data-scroll] {
+        animation-name: flow-badge;
+      }
+
+      .lift[data-scroll] {
+        animation-name: flow-lift;
+      }
+
+      .report[data-scroll] {
+        animation-name: flow-write;
+
+        .step:last-child & {
+          animation-name: flow-file;
         }
+      }
 
-        figure {
-          position: sticky;
-          inset-block-start: 0;
-          align-content: center;
-          min-block-size: 100svh;
-          padding-block: var(--space-6);
-
-          /* A phone keeps the scene and all five steps in view at once. */
-          @media (width < 48rem) {
-            gap: var(--space-3);
-            padding-block: var(--space-4);
-          }
-        }
-
-        @media (width < 48rem) {
-          .floor {
-            inline-size: min(58cqi, 24rem);
-          }
-
-          .step {
-            gap: 0;
-            padding-block: var(--space-1);
-          }
-
-          .detail,
-          .formats {
-            font-size: var(--text-xs);
-          }
-        }
-
-        .step,
-        .pad,
-        .badge,
-        .lift,
-        .carrier,
-        .report,
-        .sheet {
-          animation-timing-function: linear;
-          animation-fill-mode: both;
-          animation-timeline: --field-flow;
-        }
-
-        /* A step's fifth of the scroll; the scroll before and after the
-         * pinned figure (cover) is left out, so every step gets its turn. */
-        .step,
-        .pad,
-        .badge,
-        .lift {
-          animation-range-start: contain calc(var(--step) * 20%);
-          animation-range-end: contain calc(var(--step) * 20% + 20%);
-        }
-
-        .step {
-          animation-name: step-lit;
-
-          &:nth-child(1) {
-            --step: 0;
-          }
-
-          &:nth-child(2) {
-            --step: 1;
-          }
-
-          &:nth-child(3) {
-            --step: 2;
-          }
-
-          &:nth-child(4) {
-            --step: 3;
-          }
-
-          &:nth-child(5) {
-            --step: 4;
-          }
-        }
-
-        .pad {
-          animation-name: station-lit;
-        }
-
-        .badge {
-          animation-name: badge-lit;
-        }
-
-        .lift {
-          animation-name: station-lift;
-        }
-
-        .carrier,
-        .report,
-        .sheet {
-          animation-range-start: contain 0%;
-          animation-range-end: contain 100%;
-        }
-
-        .carrier {
-          animation-name: carry;
-        }
-
-        .report {
-          display: grid;
-          animation-name: deliver;
-        }
-
-        .sheet {
-          animation-name: print;
-        }
+      .sheet[data-scroll] {
+        animation-name: flow-print;
       }
     }
   }
 
-  @keyframes step-lit {
-    0% {
-      border-color: var(--color-border);
-      translate: 0 0;
+  /* Wide: text and window side by side, in larger type; the caption and the
+   * pipeline share the top row. */
+  @media (width >= 64rem) {
+    .stage {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--space-12);
     }
 
-    25%,
-    75% {
-      border-color: var(--color-accent);
-      translate: var(--space-2) 0;
+    .steps {
+      grid-column: 1 / -1;
+    }
+
+    .step {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-12);
+    }
+
+    /* A long single word ("Synchronisation") still fits a 1024 px column. */
+    .step-text {
+      container-type: inline-size;
+    }
+
+    .step-text strong {
+      font-size: min(var(--text-4xl), 12.5cqi);
+    }
+
+    .step-body {
+      font-size: var(--text-xl);
+      line-height: 1.5;
+    }
+
+    .floor {
+      --side: min(66cqi, 32rem);
+    }
+  }
+
+  /* A phone: the pipeline shows only its numbers. */
+  @media (width < 40rem) {
+    .node-label {
+      display: none;
+    }
+
+    .pipeline {
+      font-size: var(--text-sm);
+    }
+  }
+
+  /* Wide and tall enough: the band is pinned for about five screens, one step
+   * at a time, each window playing its moment. Where the browser drives
+   * animations by scroll, CSS does it alone; elsewhere motion.ts sets the
+   * progress (data-scroll-fallback). Reduced motion and browsers without
+   * either keep the list. */
+  @media (width >= 64rem) and (height >= 36rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .field-flow {
+        block-size: var(--scroll-flow);
+        view-timeline-name: --field-flow;
+        view-timeline-axis: block;
+      }
+
+      .band {
+        position: sticky;
+        inset-block-start: 0;
+        block-size: 100svh;
+        padding-block: var(--space-12);
+      }
+
+      .stage {
+        grid-template-rows: auto minmax(0, 1fr);
+        block-size: 100%;
+      }
+
+      .steps {
+        align-items: center;
+        gap: 0;
+      }
+
+      /* The steps share one cell; the padding keeps each window's shadow and
+       * its entrance inside the step's paint containment. */
+      .step {
+        grid-area: 1 / 1;
+        padding-block: var(--space-8);
+      }
+
+      .floor {
+        --side: min(66cqi, 32rem, 100svh - 20rem);
+      }
+
+      .step,
+      .step-text,
+      .window,
+      .node,
+      .window [data-scroll] {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --field-flow;
+        animation-range: contain calc(var(--k) * 20%) contain
+          calc(var(--k) * 20% + 20%);
+      }
+
+      .rail > span {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --field-flow;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+
+    :global(:root[data-scroll-fallback]) .field-flow {
+      block-size: var(--scroll-flow);
+    }
+
+    :global(:root[data-scroll-fallback]) .band {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100svh;
+      padding-block: var(--space-12);
+    }
+
+    :global(:root[data-scroll-fallback]) .stage {
+      grid-template-rows: auto minmax(0, 1fr);
+      block-size: 100%;
+    }
+
+    :global(:root[data-scroll-fallback]) .steps {
+      align-items: center;
+      gap: 0;
+    }
+
+    :global(:root[data-scroll-fallback]) .step {
+      grid-area: 1 / 1;
+      padding-block: var(--space-8);
+    }
+
+    :global(:root[data-scroll-fallback]) .floor {
+      --side: min(66cqi, 32rem, 100svh - 20rem);
+    }
+
+    .step {
+      animation-name: flow-step;
+
+      &:first-child {
+        animation-name: flow-step-first;
+      }
+
+      &:last-child {
+        animation-name: flow-step-last;
+      }
+    }
+
+    .step-text {
+      animation-name: flow-text;
+    }
+
+    .step:first-child .step-text {
+      animation-name: flow-text-first;
+    }
+
+    .step:last-child .step-text {
+      animation-name: flow-text-last;
+    }
+
+    .window {
+      animation-name: flow-window;
+    }
+
+    .step:first-child .window {
+      animation-name: flow-window-first;
+    }
+
+    .step:last-child .window {
+      animation-name: flow-window-last;
+    }
+
+    .node {
+      animation-name: flow-node;
+    }
+
+    .rail > span {
+      animation-name: flow-rail;
+    }
+
+    .carrier[data-scroll] {
+      animation-name: flow-carry;
+    }
+
+    .route[data-scroll] {
+      animation-name: flow-route;
+    }
+
+    .pad[data-scroll] {
+      animation-name: flow-pad;
+    }
+
+    .badge[data-scroll] {
+      animation-name: flow-badge;
+    }
+
+    .lift[data-scroll] {
+      animation-name: flow-lift;
+    }
+
+    .report[data-scroll] {
+      animation-name: flow-write;
+
+      .step:last-child & {
+        animation-name: flow-file;
+      }
+    }
+
+    .sheet[data-scroll] {
+      animation-name: flow-print;
+    }
+  }
+
+  /* The band's timing is the one "How I work" uses on the home page. A step
+   * shows for its fifth; the first is there from the start and the last
+   * stays to the end. The others are transparent, not hidden, so a screen
+   * reader still reads all five; the one showing sits on top, where the
+   * pointer and text selection reach it. */
+  @keyframes flow-step {
+    0% {
+      z-index: 0;
+      opacity: 0;
+    }
+
+    10%,
+    88% {
+      z-index: 1;
+      opacity: 1;
     }
 
     100% {
-      border-color: var(--color-accent);
+      z-index: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes flow-step-first {
+    0%,
+    88% {
+      z-index: 1;
+      opacity: 1;
+    }
+
+    100% {
+      z-index: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes flow-step-last {
+    0% {
+      z-index: 0;
+      opacity: 0;
+    }
+
+    10%,
+    100% {
+      z-index: 1;
+      opacity: 1;
+    }
+  }
+
+  /* A window tilts in from below and tilts away above. */
+  @keyframes flow-window {
+    0% {
+      transform: perspective(1200px) rotateX(14deg) translateY(4rem) scale(0.96);
+    }
+
+    16%,
+    86% {
+      transform: none;
+    }
+
+    100% {
+      transform: perspective(1200px) rotateX(-8deg) translateY(-3rem)
+        scale(0.97);
+    }
+  }
+
+  @keyframes flow-window-first {
+    0%,
+    86% {
+      transform: none;
+    }
+
+    100% {
+      transform: perspective(1200px) rotateX(-8deg) translateY(-3rem)
+        scale(0.97);
+    }
+  }
+
+  @keyframes flow-window-last {
+    0% {
+      transform: perspective(1200px) rotateX(14deg) translateY(4rem) scale(0.96);
+    }
+
+    16%,
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes flow-text {
+    0% {
+      translate: 0 2rem;
+    }
+
+    14%,
+    86% {
+      translate: 0 0;
+    }
+
+    100% {
+      translate: 0 -1.5rem;
+    }
+  }
+
+  @keyframes flow-text-first {
+    0%,
+    86% {
+      translate: 0 0;
+    }
+
+    100% {
+      translate: 0 -1.5rem;
+    }
+  }
+
+  @keyframes flow-text-last {
+    0% {
+      translate: 0 2rem;
+    }
+
+    14%,
+    100% {
       translate: 0 0;
     }
   }
 
-  @keyframes station-lit {
+  /* A node: queued (hollow), running (ringed), passed (filled). */
+  @keyframes flow-node {
     0% {
+      border-color: var(--color-text-muted);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    6%,
+    90% {
+      border-color: var(--color-accent);
+      background: var(--color-surface);
+      box-shadow: 0 0 0 0.3rem
+        color-mix(in oklab, var(--color-accent) 25%, transparent);
+    }
+
+    100% {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+      box-shadow: none;
+    }
+  }
+
+  @keyframes flow-rail {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  /* A window's moment, over the first half of its step: the report moves on
+   * from the previous station along its route, and the station it reaches
+   * lights up and rises. Each is over by 45% of the step and ends where the
+   * still window stands. */
+  @keyframes flow-carry {
+    0%,
+    10% {
+      translate: var(--from);
+    }
+
+    35%,
+    100% {
+      translate: var(--to);
+    }
+  }
+
+  @keyframes flow-route {
+    0%,
+    10% {
+      scale: 0 1;
+    }
+
+    35%,
+    100% {
+      scale: 1;
+    }
+  }
+
+  @keyframes flow-pad {
+    0%,
+    25% {
       border-color: var(--color-border);
       background-color: transparent;
-    }
-
-    25%,
-    100% {
-      border-color: var(--color-accent);
-      background-color: var(--color-accent-soft);
+      box-shadow: none;
     }
   }
 
-  /* A number stays on an opaque disc, lit or not. */
-  @keyframes badge-lit {
-    0% {
+  @keyframes flow-badge {
+    0%,
+    25% {
       border-color: var(--color-border);
       background-color: var(--color-bg);
     }
-
-    25%,
-    100% {
-      border-color: var(--color-accent);
-      background-color: var(--color-accent-soft);
-    }
   }
 
-  @keyframes station-lift {
+  @keyframes flow-lift {
     0%,
-    100% {
+    25% {
       transform: translateZ(0);
     }
 
-    25%,
-    75% {
-      transform: translateZ(0.8rem);
+    45%,
+    100% {
+      transform: translateZ(0.9em);
     }
   }
 
-  /* From station to station, in percent of the floor (see STATIONS); the
-   * moves cross the boundaries between the steps' fifths. */
-  @keyframes carry {
+  /* On the tablet the report is written; at the last station it becomes the
+   * documents, which stand up as it goes. Shapes and words grow from nothing,
+   * never fade. */
+  @keyframes flow-write {
     0%,
-    14% {
-      translate: 0 0;
+    10% {
+      scale: 0;
     }
 
-    26%,
-    34% {
-      translate: 18% 22%;
-    }
-
-    46%,
-    54% {
-      translate: 44% 32%;
-    }
-
-    66%,
-    74% {
-      translate: 56% 52%;
-    }
-
-    86%,
+    35%,
     100% {
-      translate: 72% 64%;
+      scale: 1;
     }
   }
 
-  @keyframes deliver {
+  @keyframes flow-file {
     0%,
-    86% {
-      opacity: 1;
+    20% {
+      scale: 1;
     }
 
-    94%,
+    35%,
     100% {
-      opacity: 0;
+      scale: 0;
     }
   }
 
-  /* The documents come out once the report reaches them. */
-  @keyframes print {
+  @keyframes flow-print {
     0%,
-    84% {
-      opacity: 0;
-      translate: 0 0.4rem;
+    25% {
+      scale: 0;
     }
 
-    94%,
+    45%,
     100% {
-      opacity: 1;
-      translate: 0 0;
+      scale: 1;
     }
   }
 </style>

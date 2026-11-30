@@ -311,10 +311,9 @@ for (const locale of LOCALES) {
           ).toBeVisible();
           const flow = page.getByRole("list", { name: t(figure.title) });
           const { steps, outputs, formats } = flowLabels[locale];
-          await expect(flow.locator(":scope > li > strong")).toHaveText([
-            ...steps.map(({ title }) => title),
-            outputs,
-          ]);
+          await expect(
+            flow.locator(":scope > li .step-text > strong"),
+          ).toHaveText([...steps.map(({ title }) => title), outputs]);
           await expect(flow.locator(".formats li")).toHaveText(formats);
           // Synthetic and schematic: no figures, values or screenshots.
           expect(await flow.innerText()).not.toMatch(/\d/);
@@ -441,7 +440,9 @@ for (const locale of LOCALES) {
           ).toBeVisible();
         }
         if (figureFor(slug)?.kind === "flow") {
-          await expect(page.locator("figure#diagram ol > li")).toHaveCount(5);
+          await expect(page.locator("figure#diagram .steps > li")).toHaveCount(
+            5,
+          );
         }
         const links = page
           .getByRole("navigation", { name: t("nav.sections") })

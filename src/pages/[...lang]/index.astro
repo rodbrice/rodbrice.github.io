@@ -8,6 +8,7 @@ import ButtonLink from "../../components/ButtonLink.astro";
 import HowIWork from "../../components/HowIWork.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import ProjectRow from "../../components/ProjectRow.astro";
+import ScrollFallback from "../../components/ScrollFallback.astro";
 import SectionIndex from "../../components/SectionIndex.astro";
 import Timeline from "../../components/Timeline.astro";
 import {
@@ -288,10 +289,7 @@ const person = {
   </div>
 </BaseLayout>
 
-<script>
-  import { initScrollFallback } from "../../scripts/motion";
-  initScrollFallback();
-</script>
+<ScrollFallback />
 
 <style>
   .home-layout {

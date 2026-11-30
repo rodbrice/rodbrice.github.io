@@ -1,0 +1,13 @@
+---
+/*
+ * Drives scroll-linked animations through src/scripts/motion.ts where the
+ * browser cannot. Every page that needs it renders this one component, so the
+ * script stays a single small module that the build inlines, rather than a
+ * chunk shared between pages and loaded as a file.
+ */
+---
+
+<script>
+  import { initScrollFallback } from "../scripts/motion";
+  initScrollFallback();
+</script>

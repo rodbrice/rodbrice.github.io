@@ -115,13 +115,15 @@ elsewhere `src/scripts/motion.ts` reads each element's range from its
 animation paused at that point. Reduced motion keeps everything still, the
 steps listed and the rail drawn.
 
-The field operations case study pins its field-to-office flow while the page
-scrolls (`FlowDiagram.astro`): the step list stays the figure's content, and
-beside it a CSS 3D scene of the same five steps lights each one in turn while a
-report travels from the tablet to the documents. Scroll-driven animations do
-all of it, with no script. Browsers without them, such as
-Firefox, reduced motion and screens too short to hold the whole figure show the
-flow drawn at once, still.
+The field operations case study shows its field-to-office flow the way the home
+page shows "How I work" (`FlowDiagram.astro`): a dark band from edge to edge,
+pinned on a wide, tall enough screen while its five steps take turns under a
+pipeline that lights up. The step list stays the figure's content; beside each
+step, a window holds a CSS 3D scene of that step's moment, as the report goes
+from the tablet to the documents. The same scroll-driven animations and
+`motion.ts` fallback drive it (`ScrollFallback.astro` loads the script on both
+pages). Phones and short screens keep the list, each window playing its moment
+as it comes into view; reduced motion shows every moment still.
 
 The accent colour is a single hue, currently blue (`255`). To change it, edit
 `--accent-hue` in `src/styles/tokens.css` (for example `65` amber or `185`
