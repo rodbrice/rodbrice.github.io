@@ -4,6 +4,7 @@ kind: Python command-line tool
 summary: Risky infrastructure changes can hide in a long Terraform plan. plan-review is an early-stage Python command-line tool that reads a saved plan and flags what this change destroys, replaces or opens up.
 problem: "Risky infrastructure changes can hide in a long Terraform plan."
 contribution: "I chose the scope, defined the rules and checked each milestone against real Terraform output."
+result: "A working command-line tool with five rules and three report formats, tested in CI against real Terraform plans; no release yet."
 status: earlyDevelopment
 order: 4
 featured: true

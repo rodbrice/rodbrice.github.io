@@ -4,6 +4,7 @@ kind: Noyau de facturation QR-facture
 summary: Une QR-facture suisse doit respecter des règles strictes d’adresse, de référence et d’IBAN. J’ai construit par petites étapes vérifiées un outil de facturation .NET local — bibliothèque QR-facture, stockage PostgreSQL, API HTTP, interface React en français, démo Docker Compose — et publié la version 0.1.0 avec les contrôles de chaque étape.
 problem: "Une QR-facture suisse doit respecter des règles strictes d’adresse, de référence et d’IBAN."
 contribution: "J’ai fixé le périmètre, pris les décisions de conception et vérifié chaque étape par rapport à la norme."
+result: "Des factures émises en PDF A4 avec une QR-facture vérifiée par rapport à la norme, et un rapport de validation publié pour chaque étape."
 status: firstRelease
 order: 2
 featured: true

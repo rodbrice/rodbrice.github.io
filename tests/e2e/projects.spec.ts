@@ -60,7 +60,7 @@ test.describe("project list", () => {
     await expect(page).toHaveURL("/projects/rot-and-resolve/");
   });
 
-  test("cards give the problem, my contribution, a status and one action", async ({
+  test("cards give the problem, my contribution, the result, a status and one action", async ({
     page,
   }) => {
     await page.goto("/");
@@ -73,6 +73,7 @@ test.describe("project list", () => {
       await expect(card.locator("dt")).toHaveText([
         "Problem",
         "My contribution",
+        "Result",
       ]);
       for (const line of await card.locator("dd").allInnerTexts()) {
         expect(line.length).toBeGreaterThan(20);
@@ -179,6 +180,7 @@ test.describe("project list", () => {
       await expect(first.locator("dt")).toHaveText([
         t("project.problem"),
         t("project.contribution"),
+        t("project.result"),
       ]);
       await expect(first.locator(".status")).toContainText(
         `${t("project.clientProject")} · ${t("status.clientValidation")}`,
@@ -229,7 +231,7 @@ for (const locale of LOCALES) {
         await expect(page).toHaveURL(`${localizePath("/", locale)}#projects`);
       });
 
-      test("opens with the story, status and contribution before the facts", async ({
+      test("opens with the story, status, contribution and result before the facts", async ({
         page,
       }) => {
         await page.goto(url);
@@ -237,12 +239,15 @@ for (const locale of LOCALES) {
         await expect(callouts.locator("dt")).toHaveText([
           t("project.status"),
           t("project.contribution"),
+          t("project.result"),
         ]);
         await expect(callouts.locator(".status svg")).toHaveAttribute(
           "aria-hidden",
           "true",
         );
-        await expect(callouts.locator("dd").last()).not.toBeEmpty();
+        for (const line of await callouts.locator("dd").allInnerTexts()) {
+          expect(line.trim()).not.toBe("");
+        }
         // Document order: header callouts, then the story, then the facts.
         const order = await page.evaluate(() => {
           const at = (selector: string) =>

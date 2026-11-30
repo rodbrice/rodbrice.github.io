@@ -7,7 +7,7 @@ import {
   SKILLS,
   TIMELINE,
 } from "../../src/data/experience.ts";
-import { PROFILES } from "../../src/data/profile.ts";
+import { PROFILES, SITE_SOURCE } from "../../src/data/profile.ts";
 import { LOCALES, localizePath } from "../../src/i18n/locales.ts";
 import { useTranslations } from "../../src/i18n/ui.ts";
 
@@ -73,6 +73,10 @@ test.describe("home page", () => {
     const about = page.getByRole("region", { name: "About" });
     await expect(about).toBeInViewport();
     await expect(about).toContainText("based in Switzerland");
+    await expect(about).toContainText("work autonomously");
+    await expect(
+      about.getByRole("link", { name: "Source code of this site" }),
+    ).toHaveAttribute("href", SITE_SOURCE);
   });
 
   test("shows the owner's timeline word for word in French", async ({

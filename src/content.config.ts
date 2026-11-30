@@ -21,6 +21,11 @@ const projects = defineCollection({
       problem: z.string().max(160),
       /** One line on the card and the case study: what I did myself. */
       contribution: z.string().max(160),
+      /**
+       * One line on the card and the case study: what exists now, and its
+       * limits. Required for a featured project or a case study.
+       */
+      result: z.string().max(160).optional(),
       /** The verified stage of the project, labelled in each language by `src/i18n/ui.ts`. */
       status: z.enum(PROJECT_STATUSES),
       /** Position in the project list, starting at 1. */

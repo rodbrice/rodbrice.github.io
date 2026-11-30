@@ -4,6 +4,7 @@ kind: Núcleo de faturação QR-bill
 summary: Um QR-bill suíço precisa seguir regras rígidas de endereço, referência e IBAN. Construí em pequenas etapas verificadas uma ferramenta local de faturação em .NET — biblioteca QR-bill, armazenamento em PostgreSQL, API HTTP, interface React em francês, demo com Docker Compose — e publiquei a versão 0.1.0 com as verificações de cada etapa.
 problem: "Um QR-bill suíço precisa seguir regras rígidas de endereço, referência e IBAN."
 contribution: "Defini o escopo, tomei as decisões de projeto e conferi cada etapa contra a norma."
+result: "Faturas emitidas em PDF A4 com um QR-bill conferido contra a norma, e um registro de validação publicado para cada etapa."
 status: firstRelease
 order: 2
 featured: true

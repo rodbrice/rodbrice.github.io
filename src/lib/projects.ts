@@ -30,6 +30,8 @@ export interface ProjectFacts {
   source?: string | undefined;
   /** A featured app's steps; translations word them differently but agree on their number. */
   flow?: readonly string[] | undefined;
+  /** What the project has produced so far; translations word it differently but all have one or none. */
+  result?: string | undefined;
 }
 
 /**
@@ -150,9 +152,10 @@ export function parseProjectId(id: string): { locale: Locale; slug: string } {
 /**
  * The projects of one locale, in display order. Throws when a project is
  * missing in another language, its translations disagree on a shared fact
- * (order, stack, case study, featured, status, visibility, source or number of
- * flow steps), it offers no card action, or it is featured without a flow, so
- * a translation gap fails the build instead of shipping.
+ * (order, stack, case study, featured, status, visibility, source, number of
+ * flow steps or presence of a result), it offers no card action, it is
+ * featured without a flow, or it has a card or a case study without a result,
+ * so a translation gap fails the build instead of shipping.
  */
 export function projectsFor<Entry extends ProjectEntry>(
   entries: readonly Entry[],
@@ -185,6 +188,12 @@ export function projectsFor<Entry extends ProjectEntry>(
     if (entry.data.featured && entry.data.flow === undefined) {
       problems.push(`"${entry.id}" is featured but has no flow`);
     }
+    if (
+      (entry.data.featured || entry.data.caseStudy) &&
+      entry.data.result === undefined
+    ) {
+      problems.push(`"${entry.id}" has a card or a case study but no result`);
+    }
     try {
       primaryAction(entry.data);
     } catch (error) {
@@ -211,6 +220,7 @@ function sameFacts(a: ProjectFacts, b: ProjectFacts): boolean {
     a.clientWork === b.clientWork &&
     a.source === b.source &&
     a.flow?.length === b.flow?.length &&
+    (a.result === undefined) === (b.result === undefined) &&
     a.stack.join("\n") === b.stack.join("\n")
   );
 }

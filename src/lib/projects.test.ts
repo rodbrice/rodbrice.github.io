@@ -20,6 +20,7 @@ const facts: ProjectFacts = {
   status: "inDevelopment",
   confidential: false,
   clientWork: true,
+  result: "A working prototype, not released yet.",
 };
 
 function translations(
@@ -86,6 +87,7 @@ describe("projectsFor", () => {
     ["kind of private work", { clientWork: false }],
     ["source", { source: "https://github.com/rodbrice/other" }],
     ["number of flow steps", { flow: ["Draft", "Paid"] }],
+    ["presence of a result", { result: undefined }],
   ])("fails when translations disagree on the %s", (_, change) => {
     const entries = translations("rot-and-resolve").map((entry) =>
       entry.id === "pt/rot-and-resolve"
@@ -121,6 +123,22 @@ describe("projectsFor", () => {
     expect(() => projectsFor(entries, "pt")).toThrow(
       '"pt/plain" is featured but has no flow',
     );
+  });
+
+  it("fails when a case study has no result", () => {
+    const entries = translations("unfinished", { result: undefined });
+    expect(() => projectsFor(entries, "fr")).toThrow(
+      '"fr/unfinished" has a card or a case study but no result',
+    );
+  });
+
+  it("lets a plain row without a case study go without a result", () => {
+    const entries = translations("small", {
+      caseStudy: false,
+      confidential: true,
+      result: undefined,
+    });
+    expect(projectsFor(entries, "en")).toHaveLength(1);
   });
 
   it("fails when a card would have no action", () => {

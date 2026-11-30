@@ -4,6 +4,7 @@ kind: Aplicação de campo e escritório
 summary: As equipes registravam o trabalho diário em papel, e o escritório redigitava os dados em planilhas. Projetei e implementei fluxos no tablet offline e no escritório para ligar o registro à revisão.
 problem: "As equipes registravam o trabalho diário em papel; o escritório redigitava tudo em planilhas."
 contribution: "Projetei e desenvolvi o fluxo offline no tablet, o backend e a aplicação de escritório."
+result: "Registro em campo, revisão no escritório e documentos num só sistema: mais de 230 pull requests testados, agora em validação final com o cliente."
 status: clientValidation
 order: 1
 featured: true

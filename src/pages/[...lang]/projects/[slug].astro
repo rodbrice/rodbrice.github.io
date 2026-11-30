@@ -40,6 +40,7 @@ const {
   clientWork,
   status,
   contribution,
+  result,
   source,
 } = project.data;
 const { headings } = await render(project);
@@ -108,6 +109,12 @@ const sections = [
             <dt>{t("project.contribution")}</dt>
             <dd>{contribution}</dd>
           </div>
+          {result !== undefined && (
+            <div class="callout result">
+              <dt>{t("project.result")}</dt>
+              <dd>{result}</dd>
+            </div>
+          )}
         </dl>
       </header>
 
@@ -301,7 +308,8 @@ const sections = [
     font-size: var(--text-lg);
   }
 
-  /* Neutral callouts: the current status and my own part, before the story. */
+  /* Neutral callouts: the current status, my own part and the result so
+   * far, before the story. The result takes the full width below the others. */
   .callouts {
     display: grid;
     gap: var(--space-3);
@@ -310,6 +318,10 @@ const sections = [
     @media (width >= 48rem) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     }
+  }
+
+  .result {
+    grid-column: 1 / -1;
   }
 
   .callout {
