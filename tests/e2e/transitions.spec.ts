@@ -10,6 +10,7 @@ const CASE_STUDIES = [
   "property-management",
   "plan-review",
   "rot-and-resolve",
+  "sertao-de-cinzas",
 ];
 
 /** The titles that can take a view transition name, and their text. */

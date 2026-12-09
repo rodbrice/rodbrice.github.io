@@ -13,6 +13,7 @@ export const PROJECT_STATUSES = [
   "mvpInDevelopment",
   "earlyDevelopment",
   "personal",
+  "academic",
   "experiment",
 ] as const;
 
@@ -28,6 +29,8 @@ export interface ProjectFacts {
   confidential: boolean;
   clientWork: boolean;
   source?: string | undefined;
+  /** A public website where the project can be visited. */
+  website?: string | undefined;
   /** A featured app's steps; translations word them differently but agree on their number. */
   flow?: readonly string[] | undefined;
   /** What the project has produced so far; translations word it differently but all have one or none. */
@@ -152,8 +155,8 @@ export function parseProjectId(id: string): { locale: Locale; slug: string } {
 /**
  * The projects of one locale, in display order. Throws when a project is
  * missing in another language, its translations disagree on a shared fact
- * (order, stack, case study, featured, status, visibility, source, number of
- * flow steps or presence of a result), it offers no card action, it is
+ * (order, stack, case study, featured, status, visibility, source, website,
+ * number of flow steps or presence of a result), it offers no card action, it is
  * featured without a flow, or it has a card or a case study without a result,
  * so a translation gap fails the build instead of shipping.
  */
@@ -219,6 +222,7 @@ function sameFacts(a: ProjectFacts, b: ProjectFacts): boolean {
     a.confidential === b.confidential &&
     a.clientWork === b.clientWork &&
     a.source === b.source &&
+    a.website === b.website &&
     a.flow?.length === b.flow?.length &&
     (a.result === undefined) === (b.result === undefined) &&
     a.stack.join("\n") === b.stack.join("\n")

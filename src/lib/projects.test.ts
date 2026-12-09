@@ -86,6 +86,7 @@ describe("projectsFor", () => {
     ["visibility", { confidential: true }],
     ["kind of private work", { clientWork: false }],
     ["source", { source: "https://github.com/rodbrice/other" }],
+    ["website", { website: "https://rodbrice.github.io/other/" }],
     ["number of flow steps", { flow: ["Draft", "Paid"] }],
     ["presence of a result", { result: undefined }],
   ])("fails when translations disagree on the %s", (_, change) => {

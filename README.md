@@ -175,10 +175,14 @@ are listed in `src/data/diagrams.ts`: SVG architecture diagrams in
 `src/components/FlowDiagram.astro`; a case study without one has no figure.
 Rot & Resolve's case is text and its small architecture diagram, kept at its
 own width (`small`), with no 3D figure, canvas or simulation.
-Screenshots go in `src/assets/` and are listed under `media`; Astro serves them
-as responsive AVIF/WebP. The build fails if a project is missing in a language,
-its translations disagree on order, stack, `caseStudy`, `featured`, `status`,
-visibility, `source` or the number of `flow` steps, a featured project has no
+Screenshots go in `src/assets/projects/` and are listed under `media`; the case
+study shows them, with their captions, in a "Screenshots" section after the
+facts, and Astro serves them as responsive WebP. Set `website` for a project
+that can be visited: its card or row gets a "Visit the site" link, and its case
+study a button under the summary and a website line in the facts. The build
+fails if a project is missing in a language, its translations disagree on
+order, stack, `caseStudy`, `featured`, `status`, visibility, `source`,
+`website` or the number of `flow` steps, a featured project has no
 `flow`, or its card would have no action. Each skill group in
 `src/data/experience.ts` lists the `projects` where it appears; the home page
 links them to their case study, or to their card when there is none.
