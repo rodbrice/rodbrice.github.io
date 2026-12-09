@@ -11,12 +11,12 @@ const { status, label } = Astro.props;
 /**
  * A discreet shape beside the status text, which always carries the meaning:
  * full for validation with a client, half for work in development, a ring
- * for personal projects and experiments.
+ * for personal and academic projects and experiments.
  */
 const shape =
   status === "clientValidation"
     ? "full"
-    : status === "personal" || status === "experiment"
+    : status === "personal" || status === "academic" || status === "experiment"
       ? "ring"
       : "half";
 ---

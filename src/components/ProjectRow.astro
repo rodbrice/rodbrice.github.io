@@ -19,9 +19,9 @@ interface Props {
 
 /**
  * A secondary project as one plain row: what it is, its title (linked to the
- * case study or the public source when there is one), the problem, then its
- * status and technologies. No contribution line and no figure: the featured
- * cards carry the detail.
+ * case study or the public source when there is one), the problem, a link to
+ * its website when it has one, then its status and technologies. No
+ * contribution line and no figure: the featured cards carry the detail.
  */
 const { project, href, id, titleTransition, locale } = Astro.props;
 const t = useTranslations(locale);
@@ -51,6 +51,18 @@ const statusParts = [
     )}
   </h4>
   <p class="problem">{project.problem}</p>
+  {project.website !== undefined && (
+    <p class="visit">
+      <a
+        href={project.website}
+        rel="external"
+        aria-label={`${t("project.visitSite")}: ${project.title}`}
+      >
+        {t("project.visitSite")}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </p>
+  )}
   <div class="meta">
     <StatusMarker status={project.status} label={t("project.status")}>
       {statusParts.join(" · ")}
@@ -125,6 +137,30 @@ const statusParts = [
   .problem {
     max-inline-size: var(--measure);
     color: var(--color-text-muted);
+  }
+
+  /* The website link sits above the title link's row-wide hit area. */
+  .visit {
+    position: relative;
+    z-index: 1;
+    justify-self: start;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+
+    & a {
+      align-items: center;
+      min-block-size: 2.75rem;
+      color: var(--color-accent);
+      text-decoration-color: currentColor;
+
+      &::after {
+        content: none;
+      }
+
+      &:hover {
+        color: var(--color-text);
+      }
+    }
   }
 
   .meta {

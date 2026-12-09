@@ -21,6 +21,7 @@ const CASE_STUDIES = [
   "property-management",
   "plan-review",
   "rot-and-resolve",
+  "sertao-de-cinzas",
 ];
 /** The verified stage shown on each featured card, in display order. */
 const CARD_STATUSES = [
@@ -33,11 +34,20 @@ const CARD_STATUSES = [
 const ROWS = [
   { title: "Rot & Resolve", status: "Personal project" },
   { title: "AGV dispatch simulation", status: "Private project · Experiment" },
+  {
+    title: "Sertão de Cinzas",
+    status: "Public repository · Academic project",
+  },
 ];
 /** Public projects: their case studies link to the source repository. */
 const PUBLIC_SOURCES: Record<string, string> = {
   "facture-qr": "https://github.com/rodbrice/facture-qr",
   "plan-review": "https://github.com/rodbrice/plan-review",
+  "sertao-de-cinzas": "https://github.com/rodbrice/rpg-nordestino-arribacao",
+};
+/** Projects with a public website, linked from their row or card and case study. */
+const WEBSITES: Record<string, string> = {
+  "sertao-de-cinzas": "https://rodbrice.github.io/rpg-nordestino-arribacao/",
 };
 
 test.describe("project list", () => {
@@ -54,8 +64,12 @@ test.describe("project list", () => {
       // The row's title link ends with a decorative arrow.
       /^Rot & Resolve/,
       "AGV dispatch simulation",
+      /^Sertão de Cinzas — RPG concept website/,
     ]);
-    await expect(list.getByRole("link")).toHaveCount(CASE_STUDIES.length);
+    // One link per case study, plus one per public website.
+    await expect(list.getByRole("link")).toHaveCount(
+      CASE_STUDIES.length + Object.keys(WEBSITES).length,
+    );
     await list.getByRole("link", { name: "Rot & Resolve" }).click();
     await expect(page).toHaveURL("/projects/rot-and-resolve/");
   });
@@ -126,7 +140,26 @@ test.describe("project list", () => {
       "href",
       "/projects/rot-and-resolve/",
     );
-    await expect(rows.last().getByRole("link")).toHaveCount(0);
+    await expect(rows.nth(1).getByRole("link")).toHaveCount(0);
+    // A public website gets its own link, which the title's hit area does not cover.
+    const sertao = rows.last();
+    await expect(sertao.getByRole("link")).toHaveCount(2);
+    const visit = sertao.getByRole("link", {
+      name: "Visit the site: Sertão de Cinzas — RPG concept website",
+    });
+    await expect(visit).toHaveAttribute(
+      "href",
+      WEBSITES["sertao-de-cinzas"] ?? "",
+    );
+    await expect(visit).toHaveAttribute("rel", "external");
+    await visit.scrollIntoViewIfNeeded();
+    const box = await visit.boundingBox();
+    expect(box).not.toBeNull();
+    const hit = await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.closest("a")?.href,
+      { x: (box?.x ?? 0) + 4, y: (box?.y ?? 0) + (box?.height ?? 0) / 2 },
+    );
+    expect(hit).toBe(WEBSITES["sertao-de-cinzas"]);
   });
 
   for (const locale of LOCALES) {
@@ -154,6 +187,7 @@ test.describe("project list", () => {
       expect(await ids(t("projects.other"), "article.row")).toEqual([
         "project-rot-and-resolve",
         "project-agv-dispatch",
+        "project-sertao-de-cinzas",
       ]);
     });
   }
@@ -163,7 +197,10 @@ test.describe("project list", () => {
     request,
   }) => {
     await page.goto("/");
-    const links = page.locator(".project-list a, .project-rows a");
+    // Public websites are external; every other action stays on this site.
+    const links = page.locator(
+      ".project-list a:not([rel~='external']), .project-rows a:not([rel~='external'])",
+    );
     for (const href of await links.evaluateAll((all) =>
       all.map((link) => link.getAttribute("href") ?? ""),
     )) {
@@ -197,6 +234,13 @@ test.describe("project list", () => {
       await expect(page.locator("#project-agv-dispatch .status")).toContainText(
         `${t("project.privateProject")} · ${t("status.experiment")}`,
       );
+      const sertao = page.locator("#project-sertao-de-cinzas");
+      await expect(sertao.locator(".status")).toContainText(
+        `${t("project.publicRepository")} · ${t("status.academic")}`,
+      );
+      await expect(
+        sertao.getByRole("link", { name: new RegExp(t("project.visitSite")) }),
+      ).toHaveAttribute("href", WEBSITES["sertao-de-cinzas"] ?? "");
     });
   }
 
@@ -350,7 +394,9 @@ for (const locale of LOCALES) {
           expect(figure).toBeUndefined();
           // No approved diagram: no figure, and no index entry pointing to one.
           await expect(diagram).toHaveCount(0);
-          await expect(page.locator("figure")).toHaveCount(0);
+          await expect(page.locator("figure:not(.media figure)")).toHaveCount(
+            0,
+          );
           await expect(index.locator('a[href="#diagram"]')).toHaveCount(0);
         }
         expect(
@@ -510,6 +556,55 @@ for (const locale of LOCALES) {
             t("project.walkthrough"),
           );
         }
+      });
+
+      test("offers its website and screenshots, if any", async ({ page }) => {
+        await page.goto(url);
+        const website = WEBSITES[slug];
+        const visit = page
+          .locator(".intro")
+          .getByRole("link", { name: new RegExp(t("project.visitSite")) });
+        const media = page.locator("section#media");
+        const index = page.getByRole("navigation", { name: t("nav.sections") });
+        if (website === undefined) {
+          await expect(visit).toHaveCount(0);
+          await expect(media).toHaveCount(0);
+          await expect(index.locator('a[href="#media"]')).toHaveCount(0);
+          return;
+        }
+        // The way in comes right after the summary, before the story.
+        await expect(visit).toHaveAttribute("href", website);
+        await expect(visit).toHaveAttribute("rel", "external");
+        const order = await page.evaluate(() => {
+          const all = [...document.querySelectorAll("*")];
+          const at = (selector: string) =>
+            all.findIndex((el) => el.matches(selector));
+          return [at(".lead"), at(".intro .visit"), at(".story h2")];
+        });
+        expect(order[0]).toBeGreaterThan(-1);
+        expect(order).toEqual([...order].sort((a, b) => a - b));
+        await expect(
+          page.locator("dl.facts dt", { hasText: t("project.website") }),
+        ).toHaveCount(1);
+        await expect(page.locator(`dl.facts a[href="${website}"]`)).toHaveCount(
+          1,
+        );
+        await expect(
+          media.getByRole("heading", { name: t("project.media") }),
+        ).toBeVisible();
+        const images = media.locator("figure img");
+        await expect(images).toHaveCount(2);
+        for (const alt of await images.evaluateAll((all) =>
+          all.map((image) => image.getAttribute("alt") ?? ""),
+        )) {
+          expect(alt.length).toBeGreaterThan(20);
+        }
+        await expect(media.locator("figcaption")).toHaveCount(2);
+        // Served as responsive modern formats, not the committed file.
+        await expect(images.first()).toHaveAttribute("srcset", /\.webp/);
+        await expect(index.locator('a[href="#media"]')).toHaveText(
+          new RegExp(t("project.media")),
+        );
       });
 
       test("covers role, status, learning and evidence", async ({ page }) => {

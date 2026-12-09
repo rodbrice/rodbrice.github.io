@@ -34,6 +34,8 @@ const projects = defineCollection({
       stack: z.array(z.string()).nonempty().max(6),
       /** Public repository, linked from the card and the case study. */
       source: z.url().optional(),
+      /** The project's public website, linked from the card and the case study. */
+      website: z.url().optional(),
       /** Private code: names, screens and code stay private. */
       confidential: z.boolean().default(false),
       /** With `confidential`: client work (the default), or the author's own private project. */

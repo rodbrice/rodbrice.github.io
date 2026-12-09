@@ -1,5 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import ButtonLink from "../../../components/ButtonLink.astro";
 import Diagram from "../../../components/Diagram.astro";
 import FlowDiagram from "../../../components/FlowDiagram.astro";
 import { figureFor } from "../../../data/diagrams";
@@ -42,6 +44,8 @@ const {
   contribution,
   result,
   source,
+  website,
+  media,
 } = project.data;
 const { headings } = await render(project);
 // The business story (the first section) comes before the facts and figure.
@@ -65,6 +69,7 @@ const sections = [
   storyHeading,
   { id: "facts", label: t("project.facts") },
   ...(figure ? [{ id: "diagram", label: t(figure.title) }] : []),
+  ...(media.length > 0 ? [{ id: "media", label: t("project.media") }] : []),
   ...restHeadings,
 ];
 ---
@@ -91,6 +96,15 @@ const sections = [
           {title}
         </h1>
         <p class="lead">{summary}</p>
+        {website !== undefined && (
+          <p class="visit">
+            <ButtonLink href={website} variant="primary" rel="external">
+              {t("project.visitSite")}
+              <span aria-hidden="true">↗</span>
+            </ButtonLink>
+            <span class="address">{website.replace("https://", "")}</span>
+          </p>
+        )}
         {confidential && (
           <p class="note">
             {t(clientWork ? "project.confidential" : "project.private")}
@@ -143,6 +157,16 @@ const sections = [
               </dd>
             </>
           )}
+          {website !== undefined && (
+            <>
+              <dt>{t("project.website")}</dt>
+              <dd>
+                <a href={website} rel="external">
+                  {website.replace("https://", "")}
+                </a>
+              </dd>
+            </>
+          )}
           {source !== undefined && (
             <>
               <dt>{t("project.evidence")}</dt>
@@ -192,6 +216,25 @@ const sections = [
             {t(figure.note)}
           </figcaption>
         </figure>
+      )}
+
+      {media.length > 0 && (
+        <section id="media" class="media" aria-labelledby="media-title">
+          <h2 data-reveal id="media-title">
+            {t("project.media")}
+          </h2>
+          {media.map(({ image, alt, caption }) => (
+            <figure data-reveal>
+              <Image
+                src={image}
+                alt={alt}
+                widths={[640, 960, image.width]}
+                sizes="(min-width: 64rem) 58rem, 100vw"
+              />
+              {caption !== undefined && <figcaption>{caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
       )}
 
       <div class="prose" set:html={rest} />
@@ -334,6 +377,41 @@ const sections = [
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
+  }
+
+  /* The way into a project's public website, right under its summary. */
+  .visit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+
+    & :global(.button) {
+      gap: var(--space-2);
+    }
+  }
+
+  .address {
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .media {
+    display: grid;
+    gap: var(--space-6);
+
+    & figure {
+      gap: var(--space-2);
+    }
+
+    & img {
+      inline-size: 100%;
+      block-size: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
   }
 
   .note {
